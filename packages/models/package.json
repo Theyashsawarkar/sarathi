@@ -1,0 +1,26 @@
+{
+  "name": "@sarathi/models",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One model layer for every AI job, not tied to any provider: OpenAI-compatible APIs and agent CLIs, with fallbacks and cost caps.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

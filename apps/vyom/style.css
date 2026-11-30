@@ -1,0 +1,17 @@
+/* Sārathi's popup: Vyom's graphite glass; colour only for meaning
+   (peach: listening, yellow: waiting on it, blue/nīla: Sārathi's voice, red: trouble). */
+.plugin-sarathi .card.sr-card { padding: 22px; }
+.sr-head { padding: 4px 4px 2px 4px; }
+.sr-state { font-size: 17px; font-weight: 750; }
+.sr-sub { color: @subtext0; font-size: 12.5px; }
+.sr-orb-glyph { font-size: 22px; }
+.sr-who { color: @overlay1; font-size: 11.5px; font-weight: 650; letter-spacing: 0.04em; }
+/* Your words: quiet glass. */
+.sr-you { padding: 12px 16px; border-radius: 22px; background: alpha(white, 0.05);
+  border: 1px solid alpha(white, 0.06); }
+.sr-you-text { color: @subtext1; font-size: 13.5px; }
+/* Sārathi's answer: brighter glass with a nīla rim (its voice is the one blue thing here). */
+.sr-reply { padding: 14px 18px; border-radius: 24px; background: alpha(white, 0.08);
+  border: 1px solid alpha(@blue, 0.32); box-shadow: inset 0 1px 0 alpha(white, 0.08); }
+.sr-reply-text { color: @text; font-size: 15px; }
+.sr-timing { color: @overlay1; font-size: 11.5px; padding-left: 6px; }

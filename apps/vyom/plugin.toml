@@ -1,0 +1,8 @@
+name = "sarathi"
+title = "Sārathi"
+description = "Talk to Sārathi: hold the key and speak, let go and it answers, spoken and shown (the daemon on 127.0.0.1:4317 hears and speaks)."
+version = "0.1.0"
+vyom = "0.13.0"
+icon = "󰍬"
+color = "blue"
+requires = []

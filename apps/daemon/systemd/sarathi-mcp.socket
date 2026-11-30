@@ -1,0 +1,11 @@
+[Unit]
+Description=Sārathi's MCP socket for agents (pranali)
+
+[Socket]
+ListenStream=%t/sarathi/mcp.sock
+SocketMode=0600
+DirectoryMode=0700
+Service=sarathi.service
+
+[Install]
+WantedBy=sockets.target

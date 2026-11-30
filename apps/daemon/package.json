@@ -1,0 +1,36 @@
+{
+  "name": "@sarathi/daemon",
+  "version": "0.3.0",
+  "private": true,
+  "description": "The laptop side: the always-on service, the HTTP API for the apps, the MCP server, the scheduler and the `sarathi` CLI.",
+  "type": "module",
+  "bin": {
+    "sarathi": "./bin/sarathi.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ekatva/app": "link:../../../ekatva/packages/app",
+    "@hono/node-server": "2.1.11",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@sarathi/core": "workspace:*",
+    "@sarathi/db": "workspace:*",
+    "@sarathi/models": "workspace:*",
+    "@sarathi/protocol": "workspace:*",
+    "@sarathi/sources": "workspace:*",
+    "commander": "15.1.0",
+    "croner": "11.0.1",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.23",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

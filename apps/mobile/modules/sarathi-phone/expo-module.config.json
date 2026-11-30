@@ -1,0 +1,5 @@
+{
+  "platforms": ["android"],
+  "coreFeatures": ["compose"],
+  "android": { "modules": ["io.github.theyashsawarkar.sarathi.phone.SarathiPhoneModule"] }
+}

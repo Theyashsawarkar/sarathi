@@ -1,0 +1,7 @@
+{
+  "name": "sarathi-phone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sārathi's Android side: screen time, Health Connect, the Glance widgets, the rest timer.",
+  "main": "index.ts"
+}

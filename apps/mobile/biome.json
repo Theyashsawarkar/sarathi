@@ -1,0 +1,15 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "root": false,
+  "extends": "//",
+  "files": { "includes": ["**", "!android", "!dist", "!.expo"] },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noReactNativeRawText": "off",
+        "useReactNativePlatformComponents": "off"
+      },
+      "style": { "noNonNullAssertion": "off" }
+    }
+  }
+}

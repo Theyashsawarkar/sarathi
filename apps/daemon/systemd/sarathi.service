@@ -1,0 +1,17 @@
+[Unit]
+Description=Sārathi: the life system (dashboard, API, MCP, the day's rhythm)
+After=network-online.target docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/bin/sarathi daemon
+Sockets=sarathi-mcp.socket
+Restart=on-failure
+RestartSec=5
+RestartSteps=5
+RestartMaxDelaySec=60
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

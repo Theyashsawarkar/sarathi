@@ -1,0 +1,28 @@
+{
+  "name": "@sarathi/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The dashboard: Kurukṣetra, Saṃvāda, Artha, Yātrā, Itihāsa and Ātma, served by the daemon.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@sarathi/core": "workspace:*",
+    "@sarathi/protocol": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.181.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.181.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

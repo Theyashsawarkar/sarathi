@@ -1,0 +1,24 @@
+{
+  "name": "@sarathi/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Domain logic: the theme's words, puṇya, tapas, levels, money, predictability. Pure and tested.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
