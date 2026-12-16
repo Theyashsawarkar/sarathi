@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The guide · sarathi</title>
+<meta name="description" content="Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="The guide · sarathi">
+<meta property="og:description" content="Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.">
+<meta property="og:image" content="https://sarathi.theyashsawarkar.dev/assets/tour/poster.webp">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/tiro-vayu.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the page waits, hidden, for its fonts (home.js then adds "ready"); if that never comes, show it anyway */
+document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},2500)</script>
+<link rel="stylesheet" href="assets/home.css">
+<script src="assets/home.js" defer></script>
+</head>
+<body id="top">
+<canvas class="breeze" aria-hidden="true"></canvas>
+<header class="doc-head wrap">
+  <a class="brand" href="index.html" aria-label="sarathi, home"><img class="logo tile" src="assets/logo.svg" alt="" width="56" height="56"><span aria-hidden="true">sarathi</span></a>
+  <h1>The guide</h1>
+  <p class="sub">Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.</p>
+</header>
+<main class="doc wrap">
+  <nav class="toc glass" aria-label="On this page"><p>On this page</p><a href="#what-it-does" class="l2">What it does</a><a href="#use" class="l2">Use</a><a href="#set-up" class="l2">Set up</a><a href="#the-phone" class="l3">The phone</a><a href="#licence" class="l2">Licence</a></nav>
+  <article class="prose"><p><em>Sārathi</em> (सारथि) is the charioteer: Kṛṣṇa was Arjuna's. Sārathi plans your days, watches how they go, talks with you, and re-plans every night, the way Kṛṣṇa guided Arjuna on the field of Kurukṣetra.</p>
+<p align="center"><img src="assets/screenshots/kuruksetra.png" width="900" alt="Kurukṣetra, the day on the dashboard (made-up data)"></p>
+<h2 id="what-it-does"><a class="anchor" href="#what-it-does">#</a>What it does</h2>
+<ul><li><strong>The day:</strong> karma (tasks) with a time and length, done with a feedback card (effort, mood, a note), skipped with a reason, or moved. Puṇya, tapas (the streak, with rest days) and the 18 adhyāyas of the Gītā as levels; stats, quests, titles and rewards.</li><li><strong>Saṃvāda, the chat:</strong> one conversation, typed or spoken. Sārathi asks what it still needs to know, remembers what you tell it, and acts on it ("120 on lunch, 60 auto" logs two expenses; "done with the walk" ticks it).</li><li><strong>The nightly plan:</strong> at 23:00 the planner builds tomorrow from your goals, facts, the last two weeks, your feedback, your calendar and its own predictions, and says what changed and why. Plans get lighter when you are struggling, travelling or ill.</li><li><strong>Voice:</strong> hold Super+t on the laptop or the button on the phone, speak, and Sārathi answers aloud. Local whisper.cpp and Piper, or any hosted speech API.</li><li><strong>The phone app and its widgets:</strong> today's karma, tickable from the home screen, true dark and parchment light; screen time, Health Connect and the gym's rest timer. It talks to the laptop through <a href="https://ekatva.theyashsawarkar.dev/">ekatva</a>.</li><li><strong>Google Calendar both ways:</strong> a Sārathi calendar for the plan; your meetings re-plan the day, and moving or deleting an event moves or skips its karma.</li><li><strong>Rhythm:</strong> predictions every night, scored the next; deviations and the patterns behind them; a weekly review and a monthly letter.</li><li><strong>Artha, money:</strong> income, budgets, today's allowance, the nightly expense log.</li><li><strong>Vyāyāma, the gym:</strong> 71 exercises with a 3D mannequin, programmes built for the equipment you have, rest decided per set and learnt from you.</li><li><strong>Rūpa, Darśana and Anna:</strong> your colour palette and wardrobe, today's outfit, hair and skin care; pictures of your future self and try-ons (labelled imagined); meals from a photo.</li><li><strong>Kuṇḍalī and Vidyā:</strong> a 12-house life chart from your data; the skill map (fresh, fading, outdated), what to learn next, and your books with <a href="https://vagdevi.theyashsawarkar.dev/">Vāgdevī</a>.</li><li><strong>Sākṣī, the watchers:</strong> music from any MPRIS player, your Claude Code and Codex chats, laptop and phone screen time, and events from every Vayu tool through the emit socket. Event-driven, nothing polls.</li><li><strong>The verse library:</strong> the Bhagavad Gītā from a published edition. Sārathi only points to verses by id; it never writes scripture.</li><li><strong>Any AI provider:</strong> Gemini by default; any OpenAI-compatible API or agent CLI (Claude Code, Codex, Gemini CLI) as fallbacks, with a cost log and a daily cap.</li><li><strong>For agents (MCP):</strong> every feature's tools and an <code>intake</code> prompt.</li><li><strong>Yours:</strong> <code>sarathi export</code>, <code>sarathi forget-everything</code>, a nightly backup; a server mode with access tokens for when it moves off the laptop.</li></ul>
+<p align="center"><img src="assets/screenshots/kundali.png" width="440" alt="Kuṇḍalī, the life chart (made-up data)"> <img src="assets/screenshots/vyayama.png" width="440" alt="Vyāyāma, the gym library (made-up data)"></p>
+<p align="center"><img src="assets/screenshots/voice-popup.png" width="440" alt="The laptop's talk popup"></p>
+<p>The whole plan is in <a href="https://github.com/Theyashsawarkar/sarathi/blob/main/PLAN.md">PLAN.md</a>; the voice in <a href="https://github.com/Theyashsawarkar/sarathi/blob/main/docs/voice.md">docs/voice.md</a>, the emit socket in <a href="https://github.com/Theyashsawarkar/sarathi/blob/main/docs/emit.md">docs/emit.md</a>, the server mode in <a href="https://github.com/Theyashsawarkar/sarathi/blob/main/docs/server.md">docs/server.md</a>.</p>
+<h2 id="use"><a class="anchor" href="#use">#</a>Use</h2>
+<pre class="code" data-lang="sh"><code>sarathi today                 # the day: karma, level, tapas, money, the verse
+sarathi say I walked, and spent 60 on an auto
+sarathi done 12 -e 3 -m 4     # karma 12 done: effort 3, mood 4
+sarathi skip 13 too tired
+sarathi spend 120 food lunch  # or: sarathi nospend
+sarathi review -m 4 -e 3 -w &quot;finished the doc&quot;
+sarathi plan                  # build tomorrow now
+sarathi budget flex food 7000
+sarathi models                # which model does what, and what it cost
+sarathi talk                  # say something, hear the answer
+sarathi gym today             # today&#x27;s session
+sarathi calendar connect      # link Google Calendar
+sarathi export &gt; me.json      # everything it knows
+sarathi watch status          # the watchers, and what each has seen
+sarathi watch summary         # today: music, agent prompts per project, screen time per app
+sarathi events -s agent -q &quot;login bug&quot;   # search what the watchers saw</code></pre>
+<p>For the intake, ask Claude Code (or any MCP agent) to "run the Sārathi intake".</p>
+<h2 id="set-up"><a class="anchor" href="#set-up">#</a>Set up</h2>
+<p>Needs Node 22+, pnpm and Docker.</p>
+<pre class="code" data-lang="sh"><code>pnpm install &amp;&amp; pnpm build
+# Postgres with pgvector, on 127.0.0.1:5433; the password stays in ~/.config/sarathi/db.env (0600)
+docker run -d --name sarathi-pg --restart unless-stopped -p 127.0.0.1:5433:5432 \
+  -e POSTGRES_USER=sarathi -e POSTGRES_DB=sarathi -e POSTGRES_PASSWORD=… \
+  -v sarathi-pg:/var/lib/postgresql/data pgvector/pgvector:0.8.1-pg17
+ln -s &quot;$PWD/apps/daemon/bin/sarathi.js&quot; ~/.local/bin/sarathi
+sarathi verses import
+cp apps/daemon/systemd/* ~/.config/systemd/user/ &amp;&amp; systemctl --user enable --now sarathi-mcp.socket sarathi
+claude mcp add -s user sarathi -- sarathi mcp --agent claude</code></pre>
+<p>Models are set in <code>~/.config/sarathi/models.json</code> (providers and, per job, the targets in order). Keys live in files next to it, never in the repo.</p>
+<h3 id="the-phone"><a class="anchor" href="#the-phone">#</a>The phone</h3>
+<pre class="code" data-lang="sh"><code>apps/mobile/scripts/build-apk.sh          # your key in ~/.config/sarathi-release, made once
+adb install -r apps/mobile/dist/sarathi.apk</code></pre>
+<p>Then allow "sarathi" in ekatva on the laptop, link it in the app's Settings, and grant usage access and Health Connect.</p>
+<h2 id="licence"><a class="anchor" href="#licence">#</a>Licence</h2>
+<p>MIT. The Gītā text comes from <a href="https://github.com/vedicscriptures/bhagavad-gita-data">vedicscriptures/bhagavad-gita-data</a> (GPL-3.0) and is downloaded at import, not shipped here.</p></article>
+</main>
+<footer class="signoff">
+  <p class="sig">— Yash</p>
+  <p class="note">Thanks for looking. sarathi is one of the tools I use every day in Vayu, and it's free and open source: use it on its own, or with the whole desktop.</p>
+  <div class="row">
+    <span class="small">© 2026 · <a href="https://theyashsawarkar.dev/">Yash Sawarkar</a> · part of <a href="https://vayu.theyashsawarkar.dev/">Vayu</a> · MIT licence</span>
+    <nav class="links" aria-label="Project">
+      <a class="fl gh" href="https://github.com/Theyashsawarkar/sarathi" aria-label="GitHub"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></span><span class="lb" aria-hidden="true"><span class="t">GitHub</span></span></a>
+      <a class="fl rel" href="https://github.com/Theyashsawarkar/sarathi/releases" aria-label="Releases"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Releases</span></span></a>
+      <a class="fl bug" href="https://github.com/Theyashsawarkar/sarathi/issues" aria-label="Report a problem"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5V5a4 4 0 0 1 8 0v1.5"/><rect x="6" y="6.5" width="12" height="13" rx="6"/><path d="M12 11v8.5M3 12h3M18 12h3M4 7l2.5 1.5M20 7l-2.5 1.5M4 18l2.5-1.5M20 18l-2.5-1.5"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Report a problem</span></span></a>
+    </nav>
+  </div>
+</footer>
+<nav class="dock" aria-label="Sections">
+  <a class="home" href="index.html#top" aria-label="sarathi, to the top"><img src="assets/logo.svg" alt="" width="34" height="34"></a>
+  <div class="tabs">
+    <a href="index.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5Z" fill="currentColor"/></svg><span class="lb">Home</span></a>
+    <a href="guide.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.2-1.3 9.5.8 3.3-2.1 6.5-2.1 9.5-.8v13c-3-1.3-6.2-1.3-9.5.8-3.3-2.1-6.5-2.1-9.5-.8Z"/><path d="M12 6.3v13"/></svg><span class="lb">Guide</span></a>
+    <a href="changelog.html"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg><span class="lb">Changelog</span></a>
+    <a href="https://github.com/Theyashsawarkar/sarathi"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="lb">GitHub</span></a>
+  </div>
+</nav>
+</body>
+</html>
