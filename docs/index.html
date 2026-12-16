@@ -1,87 +1,94 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sarathi · Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sarathi: Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.</title>
 <meta name="description" content="Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.">
-<meta property="og:title" content="sarathi · Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="sarathi: Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.">
 <meta property="og:description" content="Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.">
-<meta name="theme-color" content="#11111b">
+<meta property="og:image" content="https://sarathi.theyashsawarkar.dev/assets/tour/poster.webp">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
-<style>:root{--accent:#cba6f7;--glow:#cba6f733}</style>
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/tiro-vayu.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the page waits, hidden, for its fonts (home.js then adds "ready"); if that never comes, show it anyway */
+document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},2500)</script>
+<link rel="stylesheet" href="assets/home.css">
+<script src="assets/home.js" defer></script>
 </head>
-<body>
-<header class="top"><div class="in">
-<a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><span>sarathi <small>सारथि</small></span></a>
-<nav><a href="index.html" class="on">Overview</a><a href="changelog.html" class="">Changelog</a><a href="adr/index.html" class=" hide">Decisions</a><a class="gh" href="https://github.com/Theyashsawarkar/sarathi">GitHub ↗</a></nav></div></header>
-<section class="hero"><div class="in"><div>
-<div class="eyebrow">open source</div>
-<h1>sarathi</h1>
-<div class="sa">सारथि <span>· “the charioteer: Kṛṣṇa was Arjuna&#x27;s”</span></div>
-<p class="lead">Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna.</p>
-<figure class="shloka"><p lang="sa">उद्धरेदात्मनाऽऽत्मानं नात्मानमवसादयेत् ।<br>आत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः ॥</p><figcaption>Lift yourself up by your own self; do not let yourself sink. The self alone is the friend of the self, and the self alone its enemy. <cite>Bhagavad Gītā 6.5</cite></figcaption></figure>
-<div class="cta"><a class="btn primary" href="https://github.com/Theyashsawarkar/sarathi#install">Install</a><a class="btn" href="https://github.com/Theyashsawarkar/sarathi">GitHub ↗</a>
-<a class="btn" href="changelog.html">What's new in v0.3.0</a></div>
-<div class="meta"><span><b>v0.3.0</b> latest</span><span><b>3</b> releases</span><span><b>0</b> decisions recorded</span><span><b>MIT</b> license</span></div>
-</div><img class="logo" src="assets/logo.svg" alt="sarathi logo"></div></section>
-<div class="wrap"><aside class="toc"><b>On this page</b><a class="l2" href="#what-it-does">What it does</a><a class="l2" href="#use">Use</a><a class="l2" href="#set-up">Set up</a><a class="l3" href="#the-phone">The phone</a><a class="l2" href="#licence">Licence</a></aside><article>
-<h1 id="sārathi"><a class="anchor" href="#sārathi">#</a>Sārathi</h1>
-<p><em>Sārathi</em> (सारथि) is the charioteer: Kṛṣṇa was Arjuna's. Sārathi plans your days, watches how they go, talks with you, and re-plans every night, the way Kṛṣṇa guided Arjuna on the field of Kurukṣetra.</p>
-<p align="center"><img src="assets/screenshots/kuruksetra.png" width="900" alt="Kurukṣetra, the day on the dashboard (made-up data)"></p>
-<h2 id="what-it-does"><a class="anchor" href="#what-it-does">#</a>What it does</h2>
-<ul><li><strong>The day:</strong> karma (tasks) with a time and length, done with a feedback card (effort, mood, a note), skipped with a reason, or moved. Puṇya, tapas (the streak, with rest days) and the 18 adhyāyas of the Gītā as levels; stats, quests, titles and rewards.</li><li><strong>Saṃvāda, the chat:</strong> one conversation, typed or spoken. Sārathi asks what it still needs to know, remembers what you tell it, and acts on it ("120 on lunch, 60 auto" logs two expenses; "done with the walk" ticks it).</li><li><strong>The nightly plan:</strong> at 23:00 the planner builds tomorrow from your goals, facts, the last two weeks, your feedback, your calendar and its own predictions, and says what changed and why. Plans get lighter when you are struggling, travelling or ill.</li><li><strong>Voice:</strong> hold Super+t on the laptop or the button on the phone, speak, and Sārathi answers aloud. Local whisper.cpp and Piper, or any hosted speech API.</li><li><strong>The phone app and its widgets:</strong> today's karma, tickable from the home screen, true dark and parchment light; screen time, Health Connect and the gym's rest timer. It talks to the laptop through <a href="https://ekatva.theyashsawarkar.dev/">ekatva</a>.</li><li><strong>Google Calendar both ways:</strong> a Sārathi calendar for the plan; your meetings re-plan the day, and moving or deleting an event moves or skips its karma.</li><li><strong>Rhythm:</strong> predictions every night, scored the next; deviations and the patterns behind them; a weekly review and a monthly letter.</li><li><strong>Artha, money:</strong> income, budgets, today's allowance, the nightly expense log.</li><li><strong>Vyāyāma, the gym:</strong> 71 exercises with a 3D mannequin, programmes built for the equipment you have, rest decided per set and learnt from you.</li><li><strong>Rūpa, Darśana and Anna:</strong> your colour palette and wardrobe, today's outfit, hair and skin care; pictures of your future self and try-ons (labelled imagined); meals from a photo.</li><li><strong>Kuṇḍalī and Vidyā:</strong> a 12-house life chart from your data; the skill map (fresh, fading, outdated), what to learn next, and your books with <a href="https://vagdevi.theyashsawarkar.dev/">Vāgdevī</a>.</li><li><strong>Sākṣī, the watchers:</strong> music from any MPRIS player, your Claude Code and Codex chats, laptop and phone screen time, and events from every Vayu tool through the emit socket. Event-driven, nothing polls.</li><li><strong>The verse library:</strong> the Bhagavad Gītā from a published edition. Sārathi only points to verses by id; it never writes scripture.</li><li><strong>Any AI provider:</strong> Gemini by default; any OpenAI-compatible API or agent CLI (Claude Code, Codex, Gemini CLI) as fallbacks, with a cost log and a daily cap.</li><li><strong>For agents (MCP):</strong> every feature's tools and an <code>intake</code> prompt.</li><li><strong>Yours:</strong> <code>sarathi export</code>, <code>sarathi forget-everything</code>, a nightly backup; a server mode with access tokens for when it moves off the laptop.</li></ul>
-<p align="center"><img src="assets/screenshots/kundali.png" width="440" alt="Kuṇḍalī, the life chart (made-up data)"> <img src="assets/screenshots/vyayama.png" width="440" alt="Vyāyāma, the gym library (made-up data)"></p>
-<p align="center"><img src="assets/screenshots/voice-popup.png" width="440" alt="The laptop's talk popup"></p>
-<p>The whole plan is in <a href="https://github.com/Theyashsawarkar/sarathi/blob/main/PLAN.md">PLAN.md</a>; the voice in <a href="https://github.com/Theyashsawarkar/sarathi/blob/main/docs/voice.md">docs/voice.md</a>, the emit socket in <a href="https://github.com/Theyashsawarkar/sarathi/blob/main/docs/emit.md">docs/emit.md</a>, the server mode in <a href="https://github.com/Theyashsawarkar/sarathi/blob/main/docs/server.md">docs/server.md</a>.</p>
-<h2 id="use"><a class="anchor" href="#use">#</a>Use</h2>
-<pre class="code" data-lang="sh"><code>sarathi today                 # the day: karma, level, tapas, money, the verse
-sarathi say I walked, and spent 60 on an auto
-sarathi done 12 -e 3 -m 4     # karma 12 done: effort 3, mood 4
-sarathi skip 13 too tired
-sarathi spend 120 food lunch  # or: sarathi nospend
-sarathi review -m 4 -e 3 -w &quot;finished the doc&quot;
-sarathi plan                  # build tomorrow now
-sarathi budget flex food 7000
-sarathi models                # which model does what, and what it cost
-sarathi talk                  # say something, hear the answer
-sarathi gym today             # today&#x27;s session
-sarathi calendar connect      # link Google Calendar
-sarathi export &gt; me.json      # everything it knows
-sarathi watch status          # the watchers, and what each has seen
-sarathi watch summary         # today: music, agent prompts per project, screen time per app
-sarathi events -s agent -q &quot;login bug&quot;   # search what the watchers saw</code></pre>
-<p>For the intake, ask Claude Code (or any MCP agent) to "run the Sārathi intake".</p>
-<h2 id="set-up"><a class="anchor" href="#set-up">#</a>Set up</h2>
-<p>Needs Node 22+, pnpm and Docker.</p>
-<pre class="code" data-lang="sh"><code>pnpm install &amp;&amp; pnpm build
-# Postgres with pgvector, on 127.0.0.1:5433; the password stays in ~/.config/sarathi/db.env (0600)
-docker run -d --name sarathi-pg --restart unless-stopped -p 127.0.0.1:5433:5432 \
-  -e POSTGRES_USER=sarathi -e POSTGRES_DB=sarathi -e POSTGRES_PASSWORD=… \
-  -v sarathi-pg:/var/lib/postgresql/data pgvector/pgvector:0.8.1-pg17
-ln -s &quot;$PWD/apps/daemon/bin/sarathi.js&quot; ~/.local/bin/sarathi
-sarathi verses import
-cp apps/daemon/systemd/* ~/.config/systemd/user/ &amp;&amp; systemctl --user enable --now sarathi-mcp.socket sarathi
-claude mcp add -s user sarathi -- sarathi mcp --agent claude</code></pre>
-<p>Models are set in <code>~/.config/sarathi/models.json</code> (providers and, per job, the targets in order). Keys live in files next to it, never in the repo.</p>
-<h3 id="the-phone"><a class="anchor" href="#the-phone">#</a>The phone</h3>
-<pre class="code" data-lang="sh"><code>apps/mobile/scripts/build-apk.sh          # your key in ~/.config/sarathi-release, made once
-adb install -r apps/mobile/dist/sarathi.apk</code></pre>
-<p>Then allow "sarathi" in ekatva on the laptop, link it in the app's Settings, and grant usage access and Health Connect.</p>
-<h2 id="licence"><a class="anchor" href="#licence">#</a>Licence</h2>
-<p>MIT. The Gītā text comes from <a href="https://github.com/vedicscriptures/bhagavad-gita-data">vedicscriptures/bhagavad-gita-data</a> (GPL-3.0) and is downloaded at import, not shipped here.</p>
-</article></div>
-<footer><div class="in"><div><h4>Desktop</h4><a href="https://vayu.theyashsawarkar.dev/" class="">vayu <span>वायु · the keyboard-driven Wayland desktop</span></a></div><div><h4>Apps</h4><a href="https://kosha.theyashsawarkar.dev/" class="">kosha <span>कोश · package manager</span></a><a href="https://nada.theyashsawarkar.dev/" class="">nada <span>नाद · music player</span></a><a href="https://drishya.theyashsawarkar.dev/" class="">drishya <span>दृश्य · video player</span></a><a href="https://darshan.theyashsawarkar.dev/" class="">darshan <span>दर्शन · document viewer</span></a><a href="https://sangam.theyashsawarkar.dev/" class="">sangam <span>संगम · pull requests in the terminal</span></a><a href="https://narada.theyashsawarkar.dev/" class="">narada <span>नारद · mail and chat in the terminal</span></a><a href="https://pattan.theyashsawarkar.dev/" class="">pattan <span>पत्तन · ports and tunnels</span></a><a href="https://nauka.theyashsawarkar.dev/" class="">nauka <span>नौका · Docker in the terminal</span></a><a href="https://vaikhari.theyashsawarkar.dev/" class="">vaikhari <span>वैखरी · posts to X and LinkedIn</span></a><a href="https://dvarapala.theyashsawarkar.dev/" class="">dvarapala <span>द्वारपाल · commands for AI agents, approved</span></a><a href="https://pramana.theyashsawarkar.dev/" class="">pramana <span>प्रमाण · password prompts</span></a><a href="https://vesha.theyashsawarkar.dev/" class="">vesha <span>वेष · Claude Code accounts</span></a><a href="https://vishvakarma.theyashsawarkar.dev/" class="">vishvakarma <span>विश्वकर्मा · skills for every AI agent</span></a><a href="https://sutradhar.theyashsawarkar.dev/" class="">sutradhar <span>सूत्रधार · browser hands for AI agents</span></a><a href="https://ekatva.theyashsawarkar.dev/" class="">ekatva <span>एकत्व · phone and laptop, linked</span></a><a href="https://vagdevi.theyashsawarkar.dev/" class="">vagdevi <span>वाग्देवी · book reader for Android</span></a><a href="https://sarathi.theyashsawarkar.dev/" class="me">sarathi <span>सारथि · a life system that guides your days</span></a><a href="https://varna.theyashsawarkar.dev/" class="">varna <span>वर्ण · theme engine</span></a><a href="https://vinyasa.theyashsawarkar.dev/" class="">vinyasa <span>विन्यास · settings</span></a><a href="https://vyakarana.theyashsawarkar.dev/" class="">vyakarana <span>व्याकरण · key grammar</span></a></div><div><h4>Vyom</h4><a href="https://vyom.theyashsawarkar.dev/" class="">vyom <span>व्योम · panels runtime</span></a></div><div><h4>Vyom tools</h4><a href="https://dvara.theyashsawarkar.dev/" class="">dvara <span>द्वार · apps</span></a><a href="https://ganit.theyashsawarkar.dev/" class="">ganit <span>गणित · calculator</span></a><a href="https://smriti.theyashsawarkar.dev/" class="">smriti <span>स्मृति · clipboard</span></a><a href="https://bhava.theyashsawarkar.dev/" class="">bhava <span>भाव · emoji</span></a><a href="https://tarang.theyashsawarkar.dev/" class="">tarang <span>तरंग · Wi‑Fi</span></a><a href="https://setu.theyashsawarkar.dev/" class="">setu <span>सेतु · Bluetooth</span></a><a href="https://doot.theyashsawarkar.dev/" class="">doot <span>दूत · phone</span></a><a href="https://patra.theyashsawarkar.dev/" class="">patra <span>पात्र · Docker</span></a><a href="https://akashvani.theyashsawarkar.dev/" class="">akashvani <span>आकाशवाणी · notifications</span></a><a href="https://raga.theyashsawarkar.dev/" class="">raga <span>राग · YouTube</span></a><a href="https://mudra.theyashsawarkar.dev/" class="">mudra <span>मुद्रा · keybindings</span></a><a href="https://urja.theyashsawarkar.dev/" class="">urja <span>ऊर्जा · battery</span></a><a href="https://vishram.theyashsawarkar.dev/" class="">vishram <span>विश्राम · power menu</span></a><a href="https://kendra.theyashsawarkar.dev/" class="">kendra <span>केन्द्र · quick settings</span></a><a href="https://darpana.theyashsawarkar.dev/" class="">darpana <span>दर्पण · phone, mirrored</span></a></div></div>
-<div class="bottom">sarathi is free software under the MIT license · <a href="https://github.com/Theyashsawarkar/sarathi">source</a> · <a href="https://github.com/Theyashsawarkar/sarathi/issues">issues</a> · <a href="changelog.html">changelog</a> · part of <a href="https://vayu.theyashsawarkar.dev/">Vayu</a></div></footer>
-<script>
-document.querySelectorAll('pre.code').forEach(p=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';
-b.onclick=()=>{navigator.clipboard.writeText(p.innerText.replace(/^Copy/,'')).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})};p.appendChild(b)});
-const links=[...document.querySelectorAll('.toc a')];if(links.length){const hs=links.map(a=>document.getElementById(a.hash.slice(1))).filter(Boolean);
-const on=()=>{let cur=hs[0];for(const h of hs){if(h.getBoundingClientRect().top<120)cur=h}links.forEach(a=>a.classList.toggle('on',cur&&a.hash==='#'+cur.id))};
-addEventListener('scroll',on,{passive:true});on()}
-</script>
+<body id="top">
+<canvas class="breeze" aria-hidden="true"></canvas>
+<header class="hero">
+  <a class="brand" href="#top" aria-label="sarathi"><img class="logo tile" src="assets/logo.svg" alt="" width="76" height="76"><span aria-hidden="true">sarathi</span></a>
+  <h1 class="verse long" lang="sa"><span class="sr-only" lang="en">sarathi. </span><span class="l1">उद्धरेदात्मनाऽऽत्मानं नात्मानमवसादयेत् ।</span><span class="l2">आत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः ॥</span></h1>
+  <p class="gloss">Lift yourself up by your own self; do not let yourself sink. The self alone is the friend of the self, and the self alone its enemy.<cite>Bhagavad Gītā 6.5</cite></p>
+  <div class="hero-row">
+    <div class="pitch">
+      <p class="lead">A charioteer for your days.</p>
+      <p class="more">sārathi is a life system: it plans your days around who you want to become, watches how they go, and guides you, as Kṛṣṇa guided Arjuna.</p>
+      <div class="cta"><a class="btn primary" href="#install">Install sarathi</a><a class="btn" href="#features">See what it does</a></div>
+    </div>
+    <figure class="video still" id="tour"><img src="assets/screenshots/kuruksetra.png" alt="sarathi: Your charioteer: a life system that plans your days, watches, and guides you, as Kṛṣṇa guided Arjuna." loading="eager"></figure>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="why" class="block" aria-labelledby="why-h">
+    <div class="head"><h2 id="why-h">Made to stay out of your way</h2><p>What sarathi is built around.</p></div>
+    <div class="ideas glass"><div class="idea"><span class="orb" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4M8.5 12.5h7M8.5 16h5"/></svg></span><h3>A plan for each day</h3><p>Built from your goals, one day at a time.</p></div><div class="idea"><span class="orb" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>It notices</h3><p>When a day goes differently, it learns why.</p></div><div class="idea"><span class="orb" aria-hidden="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 8.5 12 13.5l9.5-5Z"/><path d="m2.5 12.5 9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5"/></svg></span><h3>Every part of life</h3><p>Money, food, the gym, books and skills, in one place.</p></div></div>
+  </section>
+  
+  <section id="install" class="block" aria-labelledby="install-h">
+    <div class="head"><h2 id="install-h">Install sarathi</h2><p>One line with kosha, or by hand from the repository.</p></div>
+    <div class="chan" role="radiogroup" aria-label="How to install" data-repo="Theyashsawarkar/sarathi">
+      <button class="ch glass" type="button" role="radio" aria-checked="true" data-cmd="kosha install sarathi">
+        <span class="top"><span class="dot" aria-hidden="true"></span><span class="name">With kosha</span><span class="ver" data-ver="stable"></span></span>
+        <span class="what">Vayu's package manager: the newest release, its dependencies, and updates with <code>kosha update</code>.</span>
+        <span class="tag good">The easy way</span></button>
+      <button class="ch glass" type="button" role="radio" aria-checked="false" tabindex="-1" data-cmd="git clone https://github.com/Theyashsawarkar/sarathi">
+        <span class="top"><span class="dot" aria-hidden="true"></span><span class="name">By hand</span><span class="ver">main</span></span>
+        <span class="what">Straight from the repository, without kosha. The guide has every step.</span>
+        <span class="tag wait">You keep it updated</span></button>
+    </div>
+    <pre class="snippet"><code id="install-cmd">kosha install sarathi</code><button class="copy" type="button">Copy</button></pre>
+    <div class="checks">
+      
+      <div><h3>It does</h3><p class="row"><i class="ok" aria-hidden="true">✓</i><span>Installs the newest release of sarathi</span></p><p class="row"><i class="ok" aria-hidden="true">✓</i><span>Brings what it depends on</span></p><p class="row"><i class="ok" aria-hidden="true">✓</i><span><code>kosha update</code> keeps it current; <code>kosha remove</code> takes it away</span></p></div>
+      <div><h3>If something fails</h3>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><code>kosha doctor</code> says what's wrong</span></p>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><a href="https://github.com/Theyashsawarkar/sarathi/issues">Troubleshooting</a> lists known problems</span></p>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><a href="https://github.com/Theyashsawarkar/sarathi/issues">Report a problem</a> on GitHub</span></p></div>
+    </div>
+  </section>
+  <section id="docs" class="block" aria-labelledby="docs-h">
+    <div class="head"><h2 id="docs-h">Read more</h2></div>
+    <nav class="bento n2" aria-labelledby="docs-h"><a class="bx glass b-guide" href="guide.html"><h3>The guide</h3><p>Everything in one page: install, use, configure.</p><span class="art lines" aria-hidden="true"><span>What it does</span><span>Use</span><span>Set up</span><span>Licence</span></span></a><a class="bx glass b-log" href="changelog.html"><h3>Changelog</h3><p>What changed and why, newest first.</p><span class="art logline"><time>v0.3.0</time><span>Features plug in (apps/daemon/src/features/.ts): each brings its routes, MCP tools, jobs, chat actions, planner conte</span></span></a></nav>
+  </section>
+  
+</main>
+
+<footer class="signoff">
+  <p class="sig">— Yash</p>
+  <p class="note">Thanks for looking. sarathi is one of the tools I use every day in Vayu, and it's free and open source: use it on its own, or with the whole desktop.</p>
+  <div class="row">
+    <span class="small">© 2026 · <a href="https://theyashsawarkar.dev/">Yash Sawarkar</a> · part of <a href="https://vayu.theyashsawarkar.dev/">Vayu</a> · MIT licence</span>
+    <nav class="links" aria-label="Project">
+      <a class="fl gh" href="https://github.com/Theyashsawarkar/sarathi" aria-label="GitHub"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></span><span class="lb" aria-hidden="true"><span class="t">GitHub</span></span></a>
+      <a class="fl rel" href="https://github.com/Theyashsawarkar/sarathi/releases" aria-label="Releases"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Releases</span></span></a>
+      <a class="fl bug" href="https://github.com/Theyashsawarkar/sarathi/issues" aria-label="Report a problem"><span class="ic"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5V5a4 4 0 0 1 8 0v1.5"/><rect x="6" y="6.5" width="12" height="13" rx="6"/><path d="M12 11v8.5M3 12h3M18 12h3M4 7l2.5 1.5M20 7l-2.5 1.5M4 18l2.5-1.5M20 18l-2.5-1.5"/></svg></span><span class="lb" aria-hidden="true"><span class="t">Report a problem</span></span></a>
+    </nav>
+  </div>
+</footer>
+<nav class="dock" aria-label="Sections">
+  <a class="home" href="index.html#top" aria-label="sarathi, to the top"><img src="assets/logo.svg" alt="" width="34" height="34"></a>
+  <div class="tabs">
+    <a href="#tour"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5Z" fill="currentColor"/></svg><span class="lb">Tour</span></a>
+    <a href="#features"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z"/></svg><span class="lb">Features</span></a>
+    <a href="#install"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span class="lb">Install</span></a>
+    <a href="#docs"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5c3-1.3 6.2-1.3 9.5.8 3.3-2.1 6.5-2.1 9.5-.8v13c-3-1.3-6.2-1.3-9.5.8-3.3-2.1-6.5-2.1-9.5-.8Z"/><path d="M12 6.3v13"/></svg><span class="lb">Docs</span></a>
+    <a href="https://github.com/Theyashsawarkar/sarathi"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="lb">GitHub</span></a>
+  </div>
+</nav>
 </body>
 </html>

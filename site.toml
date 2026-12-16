@@ -6,3 +6,22 @@ tagline = "Your charioteer: a life system that plans your days, watches, and gui
 shloka = "उद्धरेदात्मनाऽऽत्मानं नात्मानमवसादयेत् ।\nआत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः ॥"
 shloka_meaning = "Lift yourself up by your own self; do not let yourself sink. The self alone is the friend of the self, and the self alone its enemy."
 shloka_source = "Bhagavad Gītā 6.5"
+
+# the home page (scripts/build-site.py): the pitch and three ideas
+lead = "A charioteer for your days."
+more = "sārathi is a life system: it plans your days around who you want to become, watches how they go, and guides you, as Kṛṣṇa guided Arjuna."
+
+[[ideas]]
+title = "A plan for each day"
+text = "Built from your goals, one day at a time."
+icon = "file"
+
+[[ideas]]
+title = "It notices"
+text = "When a day goes differently, it learns why."
+icon = "eye"
+
+[[ideas]]
+title = "Every part of life"
+text = "Money, food, the gym, books and skills, in one place."
+icon = "layers"

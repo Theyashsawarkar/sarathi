@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Builds this project's website (GitHub Pages, served from docs/) from
-its own README.md, CHANGELOG.md and docs/adr/*.md, with the details in
-site.toml. Run it after changing any of those; CI fails when docs/ is
-out of date.
+"""Builds this project's website (served from docs/) from its README.md, CHANGELOG.md and docs/adr/*.md, with the
+details in site.toml. Every site of the family is the same page as Vayu's own (vayu.theyashsawarkar.dev): its
+home.css, home.js and fonts are copied in at build time (from ~/dotfiles/assets, else the live site), so they all
+look exactly alike and follow Vayu when it changes.
 
     python3 scripts/build-site.py           # write docs/
-    python3 scripts/build-site.py --check   # exit 1 if docs/ would change
+    python3 scripts/build-site.py --check   # exit 1 if this site's own pages would change (CI)
 
-site.toml may name an interactive demo (demo = "site/try.html"): it is
-copied to docs/try.html, and the nav and the hero link to it.
+site.toml: name, sanskrit, meaning, tagline, kind, logo, shloka (two lines), shloka_meaning, shloka_source; optional
+lead and more (the pitch), [[ideas]] (title, text, icon: three of them), why_title, why_text, install_kosha,
+install_hand, install_does, install_text, signoff, demo (a page copied to try.html), and [tour] (len, label,
+[[tour.chapters]] t, name, keys) for the recording in assets/tour/ (tour.webm, tour.mp4, poster.webp).
 
-Standard library only. The same file lives in every repository of the
-family (Vayu's tools): change it in one, copy it to all.
+The same file lives in every repository of the family (Vayu's tools): change it in one, copy it to all.
+Standard library only; fontTools, when installed, cuts the Devanagari font to the letters the site uses.
 """
 import html
+import json
 import os
 import re
 import sys
@@ -42,8 +45,8 @@ FAMILY = [
               ("dvarapala", "द्वारपाल", "commands for AI agents, approved"), ("pramana", "प्रमाण", "password prompts"),
               ("vesha", "वेष", "Claude Code accounts"), ("vishvakarma", "विश्वकर्मा", "skills for every AI agent"),
               ("sutradhar", "सूत्रधार", "browser hands for AI agents"),
+              ("pranali", "प्रणाली", "one pipe from agents to tools"),
               ("ekatva", "एकत्व", "phone and laptop, linked"), ("vagdevi", "वाग्देवी", "book reader for Android"),
-              ("sarathi", "सारथि", "a life system that guides your days"),
               ("varna", "वर्ण", "theme engine"), ("vinyasa", "विन्यास", "settings"),
               ("vyakarana", "व्याकरण", "key grammar")]),
     ("Vyom", [("vyom", "व्योम", "panels runtime")]),
@@ -54,9 +57,10 @@ FAMILY = [
                     ("vishram", "विश्राम", "power menu"), ("kendra", "केन्द्र", "quick settings"),
                     ("darpana", "दर्पण", "phone, mirrored")]),
 ]
-COLORS = {"rosewater": "#f5e0dc", "mauve": "#cba6f7", "red": "#f38ba8", "peach": "#fab387", "yellow": "#f9e2af",
-          "green": "#a6e3a1", "teal": "#94e2d5", "sky": "#89dceb", "sapphire": "#74c7ec", "blue": "#89b4fa", "lavender": "#b4befe",
-          "pink": "#f5c2e7", "rose": "#f5c2e7"}
+# Each tool's signature colour (site.toml "color"): Vayu's Spatial hues.
+COLORS = {"rosewater": "#f6e1d8", "mauve": "#c9b6f2", "red": "#ff9389", "peach": "#f7b07d", "yellow": "#f3d47f",
+          "green": "#8ee2a6", "teal": "#82ddd5", "sky": "#8fd6ec", "sapphire": "#7cc3ec", "blue": "#93c4ff", "lavender": "#b8c2ff",
+          "pink": "#f4b4cc", "rose": "#f4b4cc"}
 
 
 # ===================================================================== markdown
@@ -201,155 +205,394 @@ def _list(items, link_map, base=None):
 
 
 # ===================================================================== pages
-CSS = """
-:root{--crust:#11111b;--mantle:#181825;--base:#1e1e2e;--s0:#313244;--s1:#45475a;--ov0:#6c7086;--ov1:#7f849c;
---sub0:#a6adc8;--sub1:#bac2de;--text:#cdd6f4;--mauve:#cba6f7;--green:#a6e3a1;--peach:#fab387;--red:#f38ba8;--blue:#89b4fa;
---ui:"Inter","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono","JetBrainsMono Nerd Font",ui-monospace,monospace}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--crust);color:var(--text);font:16px/1.65 var(--ui);-webkit-font-smoothing:antialiased}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-code{font:.86em var(--mono);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);padding:.12em .4em;border-radius:6px;color:var(--sub1)}
-img{max-width:100%;height:auto}
-/* nav */
-.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
-background:rgba(17,17,27,.72);border-bottom:1px solid rgba(255,255,255,.06)}
-.top .in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:22px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--text)}
-.brand img{width:30px;height:30px;border-radius:8px}.brand small{font-weight:500;color:var(--ov1);font-size:13px}
-.top nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.top nav a{color:var(--sub0);padding:6px 12px;border-radius:9px;font-size:14.5px}
-.top nav a:hover,.top nav a.on{background:rgba(255,255,255,.06);color:var(--text);text-decoration:none}
-.top nav a.gh{border:1px solid rgba(255,255,255,.12)}
-/* hero */
-.hero{position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.05)}
-.hero:before{content:"";position:absolute;inset:-40% -10% auto;height:640px;
-background:radial-gradient(600px 300px at 20% 30%,var(--glow),transparent 70%),radial-gradient(500px 300px at 85% 10%,rgba(137,180,250,.18),transparent 70%);pointer-events:none}
-.hero .in{position:relative;max-width:1240px;margin:0 auto;padding:72px 24px 56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
-.eyebrow{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.04;margin:12px 0 6px;letter-spacing:-.03em}
-.hero .sa{font-size:22px;color:var(--accent);margin-bottom:18px}.hero .sa span{color:var(--ov1)}
-.hero .shloka{margin:0 0 26px;padding-left:16px;border-left:3px solid var(--accent);max-width:720px}.hero .shloka p{margin:0 0 6px;font-size:18px;line-height:1.6;color:var(--text)}.hero .shloka figcaption{font-size:14px;color:var(--sub0)}.hero .shloka cite{color:var(--ov1);font-style:normal;white-space:nowrap}
-.hero p.lead{font-size:19px;color:var(--sub0);max-width:720px;margin:0 0 26px}
-.cta{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid rgba(255,255,255,.12);color:var(--text);background:rgba(255,255,255,.04)}
-.btn:hover{text-decoration:none;background:rgba(255,255,255,.08)}
-.btn.primary{background:var(--accent);color:var(--crust);border-color:transparent}.btn.primary:hover{filter:brightness(1.06)}
-.hero .logo{width:180px;height:180px;filter:drop-shadow(0 24px 48px var(--glow))}
-.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--ov1);font-size:14px}.meta b{color:var(--sub1);font-weight:600}
-/* layout */
-.wrap{max-width:1240px;margin:0 auto;padding:40px 24px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
-.toc{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-size:14px;padding-right:6px}
-.toc b{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ov0);margin:0 0 10px}
-.toc a{display:block;color:var(--sub0);padding:4px 10px;border-left:2px solid var(--s0)}
-.toc a.l3{padding-left:22px;font-size:13px;color:var(--ov1)}
-.toc a:hover,.toc a.on{color:var(--text);border-left-color:var(--accent);text-decoration:none}
-article{min-width:0}
-article h2{font-size:30px;letter-spacing:-.015em;margin:56px 0 14px;padding-top:6px}
-article h2:first-child{margin-top:0}
-article h3{font-size:20px;margin:34px 0 10px}article h4{font-size:16px;margin:24px 0 8px;color:var(--sub1)}
-article p,article li{color:var(--sub1)}
-article .anchor{opacity:0;margin-left:-22px;width:22px;display:inline-block;color:var(--ov0)}
-article h2:hover .anchor,article h3:hover .anchor{opacity:1;text-decoration:none}
-article ul,article ol{padding-left:22px}article li{margin:5px 0}
-article img{border-radius:14px;border:1px solid rgba(255,255,255,.07)}
-article p[align=center]{text-align:center}article p[align=center] img{margin:6px 0}
-article blockquote{margin:22px 0;padding:14px 20px;border-left:3px solid var(--accent);background:rgba(255,255,255,.03);border-radius:12px}
-article blockquote p{margin:0;color:var(--sub0);font-style:italic}
-pre.code{position:relative;background:var(--mantle);border:1px solid var(--s0);border-radius:14px;padding:16px 18px;overflow:auto;font:13.5px/1.6 var(--mono);color:var(--sub1)}
-pre.code code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
-pre.code .copy{position:absolute;top:8px;right:8px;font:600 11px var(--ui);padding:4px 9px;border-radius:7px;border:1px solid var(--s1);background:var(--base);color:var(--sub0);cursor:pointer;opacity:0;transition:.15s}
-pre.code:hover .copy{opacity:1}
-.table{overflow:auto;margin:16px 0;border:1px solid var(--s0);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
-th{text-align:left;background:var(--mantle);color:var(--sub1);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--s0)}
-td{padding:9px 14px;border-bottom:1px solid rgba(49,50,68,.6);color:var(--sub1);vertical-align:top}tr:last-child td{border-bottom:0}
-td code{white-space:nowrap}
-/* changelog */
-.release{position:relative;padding:0 0 8px 28px;border-left:2px solid var(--s0);margin-left:6px}
-.release:before{content:"";position:absolute;left:-7px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--crust)}
-.release h2{margin-top:0;font-size:24px}.release h2 .date{font:500 14px var(--mono);color:var(--ov1);margin-left:10px}
-.release .tag{font:600 12px var(--mono);padding:2px 8px;border-radius:7px;background:rgba(255,255,255,.06);color:var(--accent);margin-left:8px;vertical-align:3px}
-/* adr */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:18px 0}
-.card{display:block;background:var(--mantle);border:1px solid var(--s0);border-radius:16px;padding:18px 20px;color:var(--text)}
-.card:hover{border-color:var(--accent);text-decoration:none;transform:translateY(-1px)}
-.card .n{font:600 12px var(--mono);color:var(--accent)}.card h3{margin:6px 0 6px;font-size:17px}.card p{margin:0;color:var(--sub0);font-size:14px}
-.status{display:inline-block;font:600 11px var(--mono);padding:2px 8px;border-radius:7px;background:rgba(166,227,161,.14);color:var(--green);text-transform:uppercase;letter-spacing:.06em}
-.status.superseded,.status.deprecated{background:rgba(250,179,135,.14);color:var(--peach)}.status.proposed{background:rgba(137,180,250,.14);color:var(--blue)}
-/* footer */
-footer{border-top:1px solid rgba(255,255,255,.06);background:var(--mantle)}
-footer .in{max-width:1240px;margin:0 auto;padding:44px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
-footer h4{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ov0)}
-footer a{display:flex;gap:8px;align-items:baseline;color:var(--sub0);font-size:14px;padding:2px 0}footer a span{color:var(--ov0);font-size:12.5px}
-footer a.me{color:var(--accent)}
-footer .bottom{max-width:1240px;margin:0 auto;padding:0 24px 30px;color:var(--ov0);font-size:13px}
-footer .bottom a{display:inline;padding:0;font-size:13px}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}.toc{display:none}.hero .in{grid-template-columns:1fr}.hero .logo{width:110px;height:110px;order:-1}
-.top nav a:not(.gh){padding:6px 8px}}
-@media(max-width:560px){.top nav a.hide{display:none}.hero .in{padding:44px 16px 36px}.wrap{padding:28px 16px 60px}}
-"""
-JS = """
-document.querySelectorAll('pre.code').forEach(p=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';
-b.onclick=()=>{navigator.clipboard.writeText(p.innerText.replace(/^Copy/,'')).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})};p.appendChild(b)});
-const links=[...document.querySelectorAll('.toc a')];if(links.length){const hs=links.map(a=>document.getElementById(a.hash.slice(1))).filter(Boolean);
-const on=()=>{let cur=hs[0];for(const h of hs){if(h.getBoundingClientRect().top<120)cur=h}links.forEach(a=>a.classList.toggle('on',cur&&a.hash==='#'+cur.id))};
-addEventListener('scroll',on,{passive:true});on()}
-"""
 
 
-def page(meta, title, body, depth=0, active="", toc=None, hero=""):
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+
+# ===================================================================== the kit
+# The page is Vayu's own (vayu.theyashsawarkar.dev): the same home.css and home.js, the same fonts. They are taken from
+# a local Vayu checkout when there is one (~/dotfiles), else from the live site, so every tool's site looks exactly
+# like Vayu's and follows it when it changes. The Devanagari face is cut down to the letters this site uses.
+KIT_LOCAL = os.path.expanduser(os.environ.get("VAYU_SITE_KIT", "~/dotfiles/assets"))
+KIT_URL = "https://vayu.theyashsawarkar.dev/assets/"
+KIT_FILES = ["home.css", "home.js", "fonts/inter.woff2", "fonts/jetbrains-mono-latin.woff2",
+             "fonts/instrument-serif-italic.woff2", "tour/backdrop.webp"]
+TIRO_URL = "https://github.com/google/fonts/raw/main/ofl/tirodevanagarisanskrit/TiroDevanagariSanskrit-Regular.ttf"
+CACHE = os.path.expanduser("~/.cache/vayu-site")
+
+
+def kit(path):
+    local = os.path.join(KIT_LOCAL, path)
+    if os.path.isfile(local):
+        return open(local, "rb").read()
+    import urllib.request
+    with urllib.request.urlopen(KIT_URL + path, timeout=30) as r:
+        return r.read()
+
+
+def tiro(text):
+    """The Devanagari face, cut to the letters in `text` (fontTools when it's installed, else the whole font)."""
+    os.makedirs(CACHE, exist_ok=True)
+    ttf = os.path.join(CACHE, "TiroDevanagariSanskrit-Regular.ttf")
+    if not os.path.isfile(ttf):
+        import urllib.request
+        with urllib.request.urlopen(TIRO_URL, timeout=60) as r:
+            open(ttf, "wb").write(r.read())
+    try:
+        from fontTools import subset
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        opts.layout_features = ["*"]
+        f = subset.load_font(ttf, opts)
+        s = subset.Subsetter(opts)
+        s.populate(text=text + "।॥ ")
+        s.subset(f)
+        import io
+        buf = io.BytesIO()
+        subset.save_font(f, buf, opts)
+        return buf.getvalue()
+    except ImportError:
+        return open(ttf, "rb").read()
+
+
+# ===================================================================== icons (Vayu's, 24 px line icons)
+def svg(body, size=18, cls="ic", fill="none"):
+    return (f'<svg class="{cls}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="{fill}" stroke="currentColor" '
+            f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{body}</svg>')
+
+
+ICON = {
+    "tour": '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5Z" fill="currentColor"/>',
+    "features": '<path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z"/>',
+    "install": '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
+    "docs": '<path d="M2.5 5.5c3-1.3 6.2-1.3 9.5.8 3.3-2.1 6.5-2.1 9.5-.8v13c-3-1.3-6.2-1.3-9.5.8-3.3-2.1-6.5-2.1-9.5-.8Z"/><path d="M12 6.3v13"/>',
+    "github": '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+    "release": '<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.2 7.2a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.2-7.2a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
+    "bug": '<path d="M8 6.5V5a4 4 0 0 1 8 0v1.5"/><rect x="6" y="6.5" width="12" height="13" rx="6"/><path d="M12 11v8.5M3 12h3M18 12h3M4 7l2.5 1.5M20 7l-2.5 1.5M4 18l2.5-1.5M20 18l-2.5-1.5"/>',
+    "back": '<path d="M15 5l-7 7 7 7"/>',
+    # the ideas' orbs: site.toml [[ideas]] icon = one of these
+    "keys": '<rect x="2.5" y="6" width="19" height="12" rx="3.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/>',
+    "look": '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor" stroke="none"/>',
+    "file": '<path d="M6 3.5h8l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4M8.5 12.5h7M8.5 16h5"/>',
+    "bolt": '<path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12Z"/>',
+    "shield": '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
+    "live": '<path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>',
+    "plug": '<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0Z"/><path d="M12 16.5V21"/>',
+    "agent": '<rect x="4.5" y="7" width="15" height="12" rx="4"/><path d="M12 3.5V7M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5"/>',
+    "eye": '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+    "layers": '<path d="M12 3.5 2.5 8.5 12 13.5l9.5-5Z"/><path d="m2.5 12.5 9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5"/>',
+    "phone": '<rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M11 18h2"/>',
+    "music": '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+}
+ORBS = ["keys", "live", "file"]
+
+
+def fl(cls, href, label, icon):
+    return (f'<a class="fl {cls}" href="{href}" aria-label="{label}"><span class="ic">{svg(ICON[icon], 17, "")}</span>'
+            f'<span class="lb" aria-hidden="true"><span class="t">{label}</span></span></a>')
+
+
+# ===================================================================== README parts
+def section(md, title):
+    """The body of the README's `## title` (or `### title`) section, without its heading."""
+    m = re.search(rf"^(#{{2,3}}) {re.escape(title)}\s*$", md, re.M)
+    if not m:
+        return ""
+    level = len(m.group(1))
+    rest = md[m.end():]
+    end = re.search(rf"^#{{1,{level}}} ", rest, re.M)
+    return rest[:end.start()] if end else rest
+
+
+def bullets(text):
+    """Top-level bullets of a markdown list, each as one string (continuation lines joined)."""
+    items, cur = [], None
+    for line in text.splitlines():
+        if re.match(r"^[-*] ", line):
+            if cur is not None:
+                items.append(cur)
+            cur = line[2:].strip()
+        elif cur is not None and line.startswith("  ") and line.strip():
+            cur += " " + line.strip()
+        elif cur is not None and not line.strip():
+            items.append(cur)
+            cur = None
+    if cur is not None:
+        items.append(cur)
+    return items
+
+
+def first_paragraph(md):
+    """The README's first plain paragraph after its identity block and the "> *Name* is Sanskrit" line."""
+    body = md.split("<!-- /identity -->")[-1]
+    for block in re.split(r"\n\s*\n", body):
+        b = block.strip()
+        if not b or b.startswith(("<", ">", "#", "|", "```", "-", "*", "!")):
+            continue
+        return " ".join(b.split())
+    return ""
+
+
+def first_sentence(s):
+    """A feature's first sentence (the home page shows that; the guide keeps the rest). Never cuts inside `code`."""
+    depth, i = 0, 0
+    while i < len(s):
+        c = s[i]
+        if c == "`":
+            depth ^= 1
+        elif not depth and c in ".;" and (i + 1 == len(s) or s[i + 1] == " ") and not s[max(0, i - 3):i].lower().endswith(("e.g", "i.e", "etc", "vs")):
+            return clip(s[:i + 1] if c == "." else s[:i] + ".")
+        i += 1
+    return clip(s)
+
+
+def clip(s, n=200):
+    """At most about n characters, cut at a word (never inside `code` or a [link]), with an ellipsis."""
+    if len(s) <= n:
+        return s
+    cut = s[:n]
+    for opener, closer in (("`", "`"), ("[", ")")):
+        if cut.count(opener) > cut.count(closer) or (opener == "`" and cut.count("`") % 2):
+            cut = cut[:cut.rfind(opener)]
+    return cut[:cut.rfind(" ")].rstrip(",;:(") + "…"
+
+
+def code_block(text):
+    m = re.search(r"```(?:sh|bash|console)?\n(.*?)```", text, re.S)
+    return m.group(1).strip() if m else ""
+
+
+def strip_md(s):
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+    return re.sub(r"[*_`]", "", s)
+
+
+# ===================================================================== the page shell
+def shell(meta, title, description, body, depth=0, dock_tabs="", extra_head=""):
     up = "../" * depth
     name = meta["name"]
-    accent = COLORS.get(meta.get("color", "mauve"), "#cba6f7")
-    nav = [("Overview", f"{up}index.html", "home"), ("Changelog", f"{up}changelog.html", "changelog"),
-           ("Decisions", f"{up}adr/index.html", "adr")]
-    if meta.get("demo"):  # an interactive demo: try it in the browser
-        nav.insert(1, ("Try it", f"{up}try.html", "try"))
-    navhtml = "".join(f'<a href="{h}" class="{"on" if k == active else ""}{" hide" if k == "adr" else ""}">{t}</a>' for t, h, k in nav)
-    navhtml += f'<a class="gh" href="{GH}/{name}">GitHub ↗</a>'
-    tochtml = ""
-    if toc:
-        tochtml = '<aside class="toc"><b>On this page</b>' + "".join(
-            f'<a class="l{lvl}" href="#{s}">{html.escape(t)}</a>' for lvl, s, t in toc) + "</aside>"
-    fam = []
-    for group, items in FAMILY:
-        links = []
-        for it in items:
-            n, sa, what = it[0], it[1], it[2]
-            url = it[3] if len(it) > 3 else home(n)
-            links.append(f'<a href="{url}" class="{"me" if n == name else ""}">{n} <span>{sa} · {what}</span></a>')
-        fam.append(f"<div><h4>{group}</h4>{''.join(links)}</div>")
-    desc = html.escape(meta["tagline"], quote=True)
-    return f"""<!doctype html>
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)}</title>
-<meta name="description" content="{desc}">
-<meta property="og:title" content="{html.escape(title, quote=True)}">
-<meta property="og:description" content="{desc}">
-<meta name="theme-color" content="#11111b">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:image" content="{home(name)}assets/tour/poster.webp">
 <link rel="icon" href="{up}assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{up}assets/site.css">
-<style>:root{{--accent:{accent};--glow:{accent}33}}</style>
+<link rel="preload" href="{up}assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{up}assets/fonts/tiro-vayu.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the page waits, hidden, for its fonts (home.js then adds "ready"); if that never comes, show it anyway */
+document.documentElement.classList.add("js");setTimeout(function(){{document.documentElement.classList.add("ready")}},2500)</script>
+<link rel="stylesheet" href="{up}assets/home.css">
+<script src="{up}assets/home.js" defer></script>{extra_head}
 </head>
-<body>
-<header class="top"><div class="in">
-<a class="brand" href="{up}index.html"><img src="{up}assets/logo.svg" alt=""><span>{name} <small>{meta.get("sanskrit", "")}</small></span></a>
-<nav>{navhtml}</nav></div></header>
-{hero}
-<div class="wrap">{tochtml or '<aside class="toc"></aside>'}<article>
+<body id="top">
+<canvas class="breeze" aria-hidden="true"></canvas>
 {body}
-</article></div>
-<footer><div class="in">{''.join(fam)}</div>
-<div class="bottom">{name} is free software under the MIT license · <a href="{GH}/{name}">source</a> · <a href="{GH}/{name}/issues">issues</a> · <a href="{up}changelog.html">changelog</a> · part of <a href="{home('vayu')}">Vayu</a></div></footer>
-<script>{JS}</script>
+<nav class="dock" aria-label="Sections">
+  <a class="home" href="{up}index.html#top" aria-label="{esc(name)}, to the top"><img src="{up}assets/logo.svg" alt="" width="34" height="34"></a>
+  <div class="tabs">
+{dock_tabs}  </div>
+</nav>
 </body>
 </html>
 """
+
+
+def tab(href, icon, label, on=False):
+    cur = ' class="on" aria-current="page"' if on else ""
+    return f'    <a href="{href}"{cur}>{svg(ICON[icon])}<span class="lb">{label}</span></a>\n'
+
+
+def extra_tabs(meta, depth, active=""):
+    """A site's own pages in the dock (site.toml [[tabs]]: label, href from the site's root, icon, key for `active`)."""
+    up = "../" * depth
+    return "".join(tab(up + t["href"], t.get("icon", "file"), t["label"], active == t.get("key", t["label"].lower()))
+                   for t in meta.get("tabs", []))
+
+
+def page(meta, title, body, depth=0, active="", *_rest, **_kw):
+    """For a site's own extra pages (e.g. vishvakarma's skills): its HTML body as a reading page. `title` may end in
+    " · <name>"; the page heading is what comes before it."""
+    head = title.split(" · ")[0]
+    return doc_page(meta, head, "", body, [], depth, active)
+
+
+def signoff(meta):
+    name = meta["name"]
+    note = meta.get("signoff", f"Thanks for looking. {name} is one of the tools I use every day in Vayu, and it's free and "
+                                 f"open source: use it on its own, or with the whole desktop.")
+    return f"""<footer class="signoff">
+  <p class="sig">— Yash</p>
+  <p class="note">{inline(note, lambda u: u)}</p>
+  <div class="row">
+    <span class="small">© 2026 · <a href="https://theyashsawarkar.dev/">Yash Sawarkar</a> · part of <a href="https://vayu.theyashsawarkar.dev/">Vayu</a> · MIT licence</span>
+    <nav class="links" aria-label="Project">
+      {fl("gh", f"{GH}/{name}", "GitHub", "github")}
+      {fl("rel", f"{GH}/{name}/releases", "Releases", "release")}
+      {fl("bug", f"{GH}/{name}/issues", "Report a problem", "bug")}
+    </nav>
+  </div>
+</footer>"""
+
+
+# ===================================================================== the home page
+def home_page(meta, md, changelog, adrs, has_guide_sections, assets):
+    name = meta["name"]
+    l1, _, l2 = meta["shloka"].partition("\n")
+    lead = meta.get("lead") or meta["tagline"]
+    more = meta.get("more") or first_paragraph(md)
+    link = lambda u: u
+    # the first screen: the verse, then the pitch beside the recording (or, until it has one, the screenshot)
+    tour = assets.get("tour")
+    if tour:
+        figure = (f'<figure class="video" id="tour" aria-label="A tour of {esc(name)}"></figure>\n'
+                  f'    <script type="application/json" id="tour-data">{json.dumps(tour, ensure_ascii=False)}</script>')
+    elif assets.get("shot"):
+        figure = (f'<figure class="video still{" cut" if assets.get("cut") else ""}" id="tour"><img src="{assets["shot"]}" alt="{esc(name)}: {esc(meta["tagline"])}" '
+                  f'loading="eager"></figure>')
+    else:
+        figure = ""
+    hero = f"""<header class="hero">
+  <a class="brand" href="#top" aria-label="{esc(name)}"><img class="logo tile" src="assets/logo.svg" alt="" width="76" height="76"><span aria-hidden="true">{esc(name)}</span></a>
+  <h1 class="verse{' long' if max(len(l1.strip()), len(l2.strip())) > 30 else ''}" lang="sa"><span class="sr-only" lang="en">{esc(name)}. </span><span class="l1">{esc(l1.strip())}</span><span class="l2">{esc(l2.strip())}</span></h1>
+  <p class="gloss">{esc(meta["shloka_meaning"])}<cite>{esc(meta["shloka_source"])}</cite></p>
+  <div class="hero-row">
+    <div class="pitch">
+      <p class="lead">{inline(lead, link)}</p>
+      <p class="more">{inline(more, link)}</p>
+      <div class="cta"><a class="btn primary" href="#install">Install {esc(name)}</a>{'<a class="btn" href="try.html">Try it in your browser</a>' if meta.get("demo") else '<a class="btn" href="#features">See what it does</a>'}</div>
+    </div>
+    {figure}
+  </div>
+</header>"""
+
+    # three ideas (site.toml [[ideas]]); until a tool has them, its first three features stand in
+    feats = bullets(section(md, "Features"))
+    ideas = meta.get("ideas") or []
+    if not ideas:
+        for f in feats[:3]:
+            m = re.match(r"\*\*(.+?)\*\*[:.]?\s*(.*)", f)
+            if m:
+                ideas.append({"title": m.group(1).rstrip(":"), "text": first_sentence(m.group(2))})
+    idea_html = "".join(
+        f'<div class="idea"><span class="orb" aria-hidden="true">{svg(ICON[i.get("icon") or ORBS[k % 3]], 22, "")}</span>'
+        f'<h3>{inline(i["title"], link)}</h3><p>{inline(i["text"], link)}</p></div>' for k, i in enumerate(ideas[:3]))
+    why = (f"""<section id="why" class="block" aria-labelledby="why-h">
+    <div class="head"><h2 id="why-h">{esc(meta.get("why_title", "Made to stay out of your way"))}</h2><p>{inline(meta.get("why_text", f"What {name} is built around."), link)}</p></div>
+    <div class="ideas glass">{idea_html}</div>
+  </section>""" if idea_html else "")
+
+    # every feature from the README, as rows of glass
+    rows = []
+    for f in feats:
+        m = re.match(r"\*\*(.+?)\*\*[:.]?\s*(.*)", f)
+        t, d = (m.group(1).rstrip(":"), m.group(2)) if m else ("", f)
+        rows.append(f'<div class="feat">{f"<b>{inline(t, link)}</b>" if t else ""}<span>{inline(first_sentence(d), link)}</span></div>')
+    features = (f"""<section id="features" class="block" aria-labelledby="features-h">
+    <div class="head"><h2 id="features-h">What it does</h2><p>{inline(meta.get("features_text") or (re.sub(r":$", ".", section(md, "Features").strip().split(chr(10))[0]) if section(md, "Features").strip() and not section(md, "Features").strip().startswith("-") else f"Everything {name} does, in one list."), link)}</p></div>
+    <div class="group glass"><div class="feats">{"".join(rows)}</div></div>
+  </section>""" if rows else "")
+
+    # install: with kosha (Vayu's package manager) or by hand, then what it needs
+    inst = section(md, "Install")
+    hand = meta.get("install_hand") or code_block(section(md, "Install") if not section(inst, "Install") else section(inst, "Install")) or code_block(inst)
+    hand = "\n".join(ln for ln in hand.splitlines() if ln.strip() and not ln.strip().startswith("#")).strip()
+    hand_first = re.sub(r"\s+#.*$", "", hand.splitlines()[0]) if hand else f"git clone {GH}/{name}"
+    reqs = bullets(section(inst, "Requirements"))[:3]
+    kosha_cmd = meta.get("install_kosha", f"kosha install {name}")
+    cards = f"""<div class="chan" role="radiogroup" aria-label="How to install" data-repo="Theyashsawarkar/{name}">
+      <button class="ch glass" type="button" role="radio" aria-checked="true" data-cmd="{esc(kosha_cmd)}">
+        <span class="top"><span class="dot" aria-hidden="true"></span><span class="name">With kosha</span><span class="ver" data-ver="stable"></span></span>
+        <span class="what">Vayu's package manager: the newest release, its dependencies, and updates with <code>kosha update</code>.</span>
+        <span class="tag good">The easy way</span></button>
+      <button class="ch glass" type="button" role="radio" aria-checked="false" tabindex="-1" data-cmd="{esc(hand_first)}">
+        <span class="top"><span class="dot" aria-hidden="true"></span><span class="name">By hand</span><span class="ver">main</span></span>
+        <span class="what">Straight from the repository, without kosha. The guide has every step.</span>
+        <span class="tag wait">You keep it updated</span></button>
+    </div>
+    <pre class="snippet"><code id="install-cmd">{esc(kosha_cmd)}</code><button class="copy" type="button">Copy</button></pre>"""
+    need = "".join(f'<p class="row"><i class="n" aria-hidden="true">{k + 1}</i><span>{inline(r, link)}</span></p>' for k, r in enumerate(reqs))
+    does = meta.get("install_does") or [f"Installs the newest release of {name}", "Brings what it depends on",
+                                         "`kosha update` keeps it current; `kosha remove` takes it away"]
+    does_html = "".join(f'<p class="row"><i class="ok" aria-hidden="true">✓</i><span>{inline(d, link)}</span></p>' for d in does[:3])
+    trouble = "guide.html#troubleshooting" if section(md, "Troubleshooting") else f"{GH}/{name}/issues"
+    install = f"""<section id="install" class="block" aria-labelledby="install-h">
+    <div class="head"><h2 id="install-h">Install {esc(name)}</h2><p>{inline(meta.get("install_text", "One line with kosha, or by hand from the repository."), link)}</p></div>
+    {cards}
+    <div class="checks">
+      {f'<div><h3>You need</h3>{need}</div>' if need else ""}
+      <div><h3>It does</h3>{does_html}</div>
+      <div><h3>If something fails</h3>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><code>kosha doctor</code> says what's wrong</span></p>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><a href="{trouble}">Troubleshooting</a> lists known problems</span></p>
+        <p class="row"><i class="look" aria-hidden="true">!</i><span><a href="{GH}/{name}/issues">Report a problem</a> on GitHub</span></p></div>
+    </div>
+  </section>"""
+
+    # read more: the guide's big sections, the decisions and the changelog
+    boxes = []
+    guide_secs = [h for h in re.findall(r"^## (.+)$", md, re.M) if h not in ("Contents", "Features", "Install", "License", "Contributing")]
+    if guide_secs:
+        boxes.append(f'<a class="bx glass b-guide" href="guide.html"><h3>The guide</h3><p>Everything in one page: install, use, configure.</p>'
+                     f'<span class="art lines" aria-hidden="true">{"".join(f"<span>{esc(strip_md(h))}</span>" for h in guide_secs[:6])}</span></a>')
+    for title, cls, text in (("Usage", "b-use", "Every key and command."), ("Configuration", "b-conf", "Every setting, and where it lives."),
+                             ("Troubleshooting", "b-tr", "Problems by what you see, each with its fix.")):
+        if section(md, title):
+            boxes.append(f'<a class="bx glass {cls}" href="guide.html#{slug(title)}"><h3>{title}</h3><p>{text}</p></a>')
+    if adrs:
+        boxes.append(f'<a class="bx glass b-adr" href="adr/index.html"><h3>Decisions</h3><p>{len(adrs)} recorded: what was chosen, and why.</p></a>')
+    if changelog:
+        boxes.append(f'<a class="bx glass b-log" href="changelog.html"><h3>Changelog</h3><p>What changed and why, newest first.</p>'
+                     f'<span class="art logline"><time>{esc(changelog[0][0])}</time><span>{esc(strip_md(changelog[0][1]))}</span></span></a>')
+    docs = f"""<section id="docs" class="block" aria-labelledby="docs-h">
+    <div class="head"><h2 id="docs-h">Read more</h2></div>
+    <nav class="bento n{len(boxes)}" aria-labelledby="docs-h">{"".join(boxes)}</nav>
+  </section>"""
+
+    # the family: the tools beside it, and Vayu
+    group = next((g for g, items in FAMILY if any(n == name for n, *_ in items)), None)
+    sibs = [(n, w) for g, items in FAMILY if g == group for n, _, w in items if n != name][:8]
+    fam = "".join(f'<a class="tool" href="{home(n)}"><img src="{home(n)}assets/logo.svg" alt="" width="40" height="40" loading="lazy"><div><b>{esc(n)}</b><span>{esc(w)}</span></div></a>' for n, w in sibs)
+    family = f"""<section id="family" class="block" aria-labelledby="family-h">
+    <div class="head"><h2 id="family-h">Part of Vayu</h2><p>{esc(name)} is one of <a href="https://vayu.theyashsawarkar.dev/">Vayu</a>'s tools, a keyboard-driven Arch Linux desktop. Each is its own project; these sit beside it.</p></div>
+    <div class="group glass"><div class="list three-col">{fam}</div></div>
+  </section>""" if fam else ""
+
+    body = f"{hero}\n\n<main class=\"wrap\">\n  {why}\n  {features}\n  {install}\n  {docs}\n  {family}\n</main>\n\n{signoff(meta)}"
+    tabs = (tab("#tour", "tour", "Tour") + tab("#features", "features", "Features") + tab("#install", "install", "Install")
+            + tab("#docs", "docs", "Docs") + extra_tabs(meta, 0) + tab(f"{GH}/{name}", "github", "GitHub"))
+    return shell(meta, f"{name}: {meta['tagline']}", meta["tagline"], body, 0, tabs)
+
+
+# ===================================================================== the reading pages
+def doc_page(meta, title, sub, article, toc, depth=0, active=""):
+    """A reading page (the guide, the changelog, a decision): the name, a contents list in glass, the text."""
+    up = "../" * depth
+    name = meta["name"]
+    toc_html = "".join(f'<a href="#{a}" class="l{lvl}">{esc(strip_md(t))}</a>' for lvl, t, a in toc)
+    body = f"""<header class="doc-head wrap">
+  <a class="brand" href="{up}index.html" aria-label="{esc(name)}, home"><img class="logo tile" src="{up}assets/logo.svg" alt="" width="56" height="56"><span aria-hidden="true">{esc(name)}</span></a>
+  <h1>{esc(title)}</h1>
+  {f'<p class="sub">{inline(sub, lambda u: u)}</p>' if sub else ""}
+</header>
+<main class="doc wrap">
+  {f'<nav class="toc glass" aria-label="On this page"><p>On this page</p>{toc_html}</nav>' if toc_html else ""}
+  <article class="prose">{article}</article>
+</main>
+{signoff(meta)}"""
+    tabs = (tab(f"{up}index.html", "tour", "Home") + tab(f"{up}guide.html", "docs", "Guide", active == "guide")
+            + tab(f"{up}changelog.html", "release", "Changelog", active == "changelog")
+            + (tab(f"{up}adr/index.html", "file", "Decisions", active == "adr") if active != "noadr" else "")
+            + extra_tabs(meta, depth, active) + tab(f"{GH}/{name}", "github", "GitHub"))
+    return shell(meta, f"{title} · {name}", sub or meta["tagline"], body, depth, tabs)
 
 
 def versions(changelog):
@@ -373,6 +616,11 @@ def adr_meta(md):
             date.group(1).strip() if date else "", re.sub(r"\s+", " ", ctx.group(1)).strip() if ctx else "")
 
 
+# ===================================================================== build
+KIT_OUT = {"assets/home.css", "assets/home.js", "assets/fonts/inter.woff2", "assets/fonts/jetbrains-mono-latin.woff2",
+           "assets/fonts/instrument-serif-italic.woff2", "assets/fonts/tiro-vayu.woff2", "assets/tour/backdrop.webp"}
+
+
 def build():
     meta = tomllib.load(open(os.path.join(ROOT, "site.toml"), "rb"))
     name = meta["name"]
@@ -381,108 +629,103 @@ def build():
     def link_map(u):
         if u.startswith(("http://", "https://", "#", "mailto:")):
             return u
-        if u.startswith("assets/"):
-            return u
-        if u.endswith(".md") and not u.startswith("docs/adr"):
-            if u == "CHANGELOG.md":
-                return "changelog.html"
-            return f"{GH}/{name}/blob/main/{u}"
+        u = u.lstrip("./")
+        if u == "CHANGELOG.md":
+            return "changelog.html"
         if u.startswith("docs/adr/") and u.endswith(".md"):
             return "adr/" + os.path.basename(u)[:-3] + ".html"
+        if u.startswith("assets/") and os.path.exists(os.path.join(ROOT, u)):
+            return u
         return f"{GH}/{name}/blob/main/{u}"
 
-    # ---- assets: logo, banners, screenshots referenced by the README
     readme = open(os.path.join(ROOT, "README.md")).read()
-    logo = meta.get("logo", "assets/logo.svg")
-    files["assets/logo.svg"] = open(os.path.join(ROOT, logo), "rb").read()
-    copies = set()
-    copies |= set(re.findall(r'(?:src|srcset)="(assets/[^"]+)"', readme)) | set(re.findall(r"\]\((assets/[^)]+)\)", readme))
-    for rel in sorted(copies):
-        src = os.path.join(ROOT, rel)
-        if os.path.exists(src):
-            files[os.path.join("assets", rel[len("assets/"):])] = open(src, "rb").read()
-    files["assets/site.css"] = CSS.strip().encode()
-    # GitHub Pages serves the site at its own address (a CNAME record points it there).
+    files["assets/logo.svg"] = open(os.path.join(ROOT, meta.get("logo", "assets/logo.svg")), "rb").read()
+    for rel in sorted(set(re.findall(r'(?:src|srcset)="(assets/[^"]+)"', readme)) | set(re.findall(r"\]\((assets/[^)]+)\)", readme))):
+        if os.path.exists(os.path.join(ROOT, rel)):
+            files[rel] = open(os.path.join(ROOT, rel), "rb").read()
     files["CNAME"] = f"{name}.{DOMAIN}\n".encode()
+    files[".nojekyll"] = b""
 
-    # ---- home: the README without its banner/badges block (the hero has the shloka)
-    readme = re.sub(r"(?s)<!-- identity -->.*?<!-- /identity -->\s*", "", readme)
-    body_md = readme
-    stripped = re.sub(r"(?s)^(\s*<p align=\"center\">.*?</p>\s*)+", "", readme)
-    # keep the first screenshot block for the page body if it was among the stripped ones
-    shots = [m for m in re.findall(r'(?s)<p align="center">\s*<img[^>]+assets/screenshots/[^>]+>.*?</p>', readme.split("\n## ")[0])
-             if m not in stripped]
-    body_md = ("\n\n".join(shots) + "\n\n" + stripped) if shots else stripped
-    body_md = re.sub(r"(?ms)^## Contents\s*\n.*?(?=^## )", "", body_md)
-    toc = []
-    body = markdown(body_md, link_map, toc)
+    # the kit: Vayu's page itself, and the Devanagari face cut to this site's letters (not in --check: CI checks only
+    # this site's own pages, and the kit follows Vayu)
+    if "--check" not in sys.argv:
+        for k in KIT_FILES:
+            files["assets/" + k] = kit(k)
+        deva = "".join(sorted(set(c for c in (meta.get("shloka", "") + meta.get("sanskrit", "") + readme) if "ऀ" <= c <= "ॿ")))
+        files["assets/fonts/tiro-vayu.woff2"] = tiro(deva)
+
+    # the recording (assets/tour/: tour.webm, tour.mp4, poster.webp; chapters in site.toml [tour]), else a screenshot
+    assets = {}
+    t = meta.get("tour")
+    tdir = os.path.join(ROOT, "assets", "tour")
+    if t and all(os.path.exists(os.path.join(tdir, f)) for f in ("tour.webm", "tour.mp4", "poster.webp")):
+        for f in ("tour.webm", "tour.mp4", "poster.webp"):
+            files["assets/tour/" + f] = open(os.path.join(tdir, f), "rb").read()
+        assets["tour"] = {"len": t["len"], "webm": "assets/tour/tour.webm", "mp4": "assets/tour/tour.mp4", "poster": "assets/tour/poster.webp",
+                          "label": t.get("label", f"A tour of {name}"),
+                          "chapters": [{"t": c["t"], "name": c["name"], "keys": c.get("keys", [])} for c in t["chapters"]]}
+    shots = re.findall(r'src="(assets/screenshots/[^"]+)"', readme)
+    if meta.get("still") and os.path.exists(os.path.join(ROOT, meta["still"])):     # the panel alone, cut out (no frame)
+        files[meta["still"]] = open(os.path.join(ROOT, meta["still"]), "rb").read()
+        assets["shot"], assets["cut"] = meta["still"], True
+    elif shots:
+        assets["shot"] = shots[0]
+
+    # the README, cleaned for the guide: no banner, badges, identity or contents list
+    clean = re.sub(r"(?s)<!-- identity -->.*?<!-- /identity -->\s*", "", readme)
+    clean = re.sub(r"(?s)^(\s*<p align=\"center\">.*?</p>\s*)+", "", clean)
+    clean = re.sub(r"(?ms)^## Contents\s*\n.*?(?=^## )", "", clean)
+    clean = re.sub(r"(?m)^# .*\n", "", clean, count=1)
     vers = versions(open(os.path.join(ROOT, "CHANGELOG.md")).read()) if os.path.exists(os.path.join(ROOT, "CHANGELOG.md")) else []
-    latest = next((v for v, _, _ in vers if v[0].isdigit() or v.startswith("v")), "")
-    latest = latest if latest.startswith("v") or not latest else "v" + latest
-    adrs = sorted(f for f in os.listdir(os.path.join(ROOT, "docs", "adr")) if re.match(r"\d{4}-.+\.md$", f)) \
-        if os.path.isdir(os.path.join(ROOT, "docs", "adr")) else []
-    shloka = ""
-    if meta.get("shloka"):
-        verse = html.escape(meta["shloka"]).replace("\n", "<br>")
-        shloka = (f'<figure class="shloka"><p lang="sa">{verse}</p><figcaption>{html.escape(meta.get("shloka_meaning", ""))} '
-                  f'<cite>{html.escape(meta.get("shloka_source", ""))}</cite></figcaption></figure>\n')
-    hero = f"""<section class="hero"><div class="in"><div>
-<div class="eyebrow">{html.escape(meta.get("kind", "open source"))}</div>
-<h1>{name}</h1>
-<div class="sa">{meta.get("sanskrit", "")} <span>· “{html.escape(meta.get("meaning", ""))}”</span></div>
-<p class="lead">{html.escape(meta["tagline"])}</p>
-{shloka}<div class="cta">{'<a class="btn primary" href="try.html">Try it in your browser</a>' if meta.get("demo") else ""}<a class="btn{"" if meta.get("demo") else " primary"}" href="#install">Install</a><a class="btn" href="{GH}/{name}">GitHub ↗</a>
-<a class="btn" href="changelog.html">What's new{(' in ' + latest) if latest else ''}</a></div>
-<div class="meta"><span><b>{latest or 'unreleased'}</b> latest</span><span><b>{len([v for v in vers if v[0] != 'Unreleased'])}</b> releases</span><span><b>{len(adrs)}</b> decisions recorded</span><span><b>MIT</b> license</span></div>
-</div><img class="logo" src="assets/logo.svg" alt="{name} logo"></div></section>"""
-    if "install" not in {s for _, s, _ in toc}:
-        hero = hero.replace('href="#install"', f'href="{GH}/{name}#install"')
-    files["index.html"] = page(meta, f"{name} · {meta['tagline']}", body, 0, "home", toc, hero).encode()
+    changelog = []
+    for v, _date, body in vers:
+        first = next((b for b in bullets(body)), "") or next((ln for ln in body.splitlines() if ln.strip() and not ln.startswith("#")), "")
+        changelog.append((v if v[0:1] in "vU" else "v" + v, first[:120]))
+    adrdir = os.path.join(ROOT, "docs", "adr")
+    adrs = sorted(f for f in os.listdir(adrdir) if re.match(r"\d{4}-.+\.md$", f)) if os.path.isdir(adrdir) else []
 
-    # ---- changelog
-    items = []
-    ctoc = []
+    files["index.html"] = home_page(meta, readme, changelog, adrs, True, assets).encode()
+
+    # the guide: the whole README
+    toc = []
+    article = markdown(clean, link_map, toc)
+    files["guide.html"] = doc_page(meta, "The guide", meta["tagline"], article,
+                                   [(lvl, t, a) for lvl, a, t in toc], 0, "guide" if adrs else "noadr").encode()
+
+    # the changelog
+    items, ctoc = [], []
     for v, date, md in vers:
         sid = slug(v)
-        tag = f'<a class="tag" href="{GH}/{name}/releases/tag/{v if v.startswith("v") else "v" + v}">release ↗</a>' if v != "Unreleased" else ""
-        items.append(f'<section class="release"><h2 id="{sid}">{html.escape(v)}<span class="date">{html.escape(date)}</span>{tag}</h2>'
+        tag = f'<a class="rel" href="{GH}/{name}/releases/tag/{v if v.startswith("v") else "v" + v}">Release notes</a>' if v != "Unreleased" else ""
+        items.append(f'<section class="release"><h2 id="{sid}">{esc(v)}<span class="date">{esc(date)}</span>{tag}</h2>'
                      f"{markdown(md, lambda u: link_map(u).replace('changelog.html', '#'), None, 1)}</section>")
-        ctoc.append((2, sid, v))
-    intro = (f"<h2>Changelog</h2><p>Every change to {name}, newest first. Releases are git tags "
-             f"(<a href=\"{GH}/{name}/tags\">all tags</a>, <a href=\"{GH}/{name}/releases\">GitHub releases</a>); "
-             f"the source of this page is <a href=\"{GH}/{name}/blob/main/CHANGELOG.md\">CHANGELOG.md</a>.</p>")
-    files["changelog.html"] = page(meta, f"Changelog · {name}", intro + "".join(items), 0, "changelog", ctoc).encode()
+        ctoc.append((2, v, sid))
+    files["changelog.html"] = doc_page(meta, "Changelog", f"Every change to {name}, newest first. Releases are git tags; "
+                                       f"the source is [CHANGELOG.md]({GH}/{name}/blob/main/CHANGELOG.md).",
+                                       "".join(items), ctoc, 0, "changelog" if adrs else "noadr").encode()
 
-    # ---- ADRs
-    cards = []
-    for f in adrs:
-        md = open(os.path.join(ROOT, "docs", "adr", f)).read()
-        title, status, date, ctx = adr_meta(md)
-        num = f[:4]
-        st = status.split()[0].lower().strip(".,")
-        out_name = f[:-3] + ".html"
-        md = re.sub(r"(?mi)^\*\*(Status|Date):?\*\*.*\n?", "", md)   # shown as the badge instead
-        adr_body = markdown(md, lambda u: "../" + link_map(u) if not u.startswith(("http", "#")) and not u.endswith(".md") else
+    # the decisions
+    if adrs:
+        cards = []
+        for f in adrs:
+            md = open(os.path.join(adrdir, f)).read()
+            title, status, date, ctx = adr_meta(md)
+            num, st, out_name = f[:4], status.split()[0].lower().strip(".,"), f[:-3] + ".html"
+            md = re.sub(r"(?mi)^\*\*(Status|Date):?\*\*.*\n?", "", md)
+            md = re.sub(r"(?m)^# .*\n", "", md, count=1)
+            body = markdown(md, lambda u: "../" + link_map(u) if not u.startswith(("http", "#")) and not u.endswith(".md") else
                             (os.path.basename(u)[:-3] + ".html" if re.match(r"\d{4}-", os.path.basename(u)) else link_map(u)), None)
-        adr_body = adr_body.replace("<h1 ", f'<p class="n"><span class="status {st}">{html.escape(status)}</span> '
-                                    f'<span style="color:var(--ov1);font:13px var(--mono)">ADR {num}{" · " + html.escape(date) if date else ""}</span></p><h2 ', 1).replace("</h1>", "</h2>", 1)
-        nav = f'<p style="margin-top:40px"><a href="index.html">← All decisions</a> · <a href="{GH}/{name}/blob/main/docs/adr/{f}">source</a></p>'
-        files[os.path.join("adr", out_name)] = page(meta, f"ADR {num}: {title} · {name}", adr_body + nav, 1, "adr").encode()
-        card_title = re.sub(r"^\d+\.\s*", "", title)
-        card_text = re.sub(r"[`*]", "", ctx)
-        card_text = card_text[:180] + ("…" if len(card_text) > 180 else "")
-        cards.append(f'<a class="card" href="{out_name}"><div class="n">ADR {num} · <span class="status {st}">{html.escape(status)}</span></div>'
-                     f"<h3>{html.escape(card_title)}</h3><p>{html.escape(card_text)}</p></a>")
-    adr_intro = (f"<h2>Architecture decisions</h2><p>Why {name} is built the way it is: each significant decision as a short "
-                 "record (context, the decision, its consequences), in the "
-                 "<a href=\"https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions\">ADR</a> format. "
-                 "A decision is never edited away: a later one supersedes it. Sources: "
-                 f"<a href=\"{GH}/{name}/tree/main/docs/adr\">docs/adr</a>.</p>")
-    files[os.path.join("adr", "index.html")] = page(meta, f"Decisions · {name}", adr_intro + f'<div class="cards">{"".join(cards)}</div>', 1, "adr").encode()
-    # ---- the demo: a page of its own (site.toml demo = "path"), copied as is
+            head = f'<p class="adrmeta"><span class="status {st}">{esc(status)}</span><span>ADR {num}{" · " + esc(date) if date else ""}</span></p>'
+            card_title = re.sub(r"^\d+\.\s*", "", title)
+            files["adr/" + out_name] = doc_page(meta, card_title, "", head + body, [], 1, "adr").encode()
+            text = re.sub(r"[`*]", "", ctx)
+            cards.append(f'<a class="card glass" href="{out_name}"><span class="n">ADR {num} · <span class="status {st}">{esc(status)}</span></span>'
+                         f"<h3>{esc(card_title)}</h3><p>{esc(text[:180] + ('…' if len(text) > 180 else ''))}</p></a>")
+        files["adr/index.html"] = doc_page(meta, "Decisions", f"Why {name} is built the way it is: each significant decision as a short "
+                                           "record (context, the decision, its consequences). A decision is never edited away: a later one supersedes it.",
+                                           f'<div class="cards">{"".join(cards)}</div>', [], 1, "adr").encode()
     if meta.get("demo"):
         files["try.html"] = open(os.path.join(ROOT, meta["demo"]), "rb").read()
-    files[".nojekyll"] = b""
     return files
 
 
@@ -490,20 +733,20 @@ def main():
     files = build()
     check = "--check" in sys.argv
     stale = []
-    keep_md = {os.path.join("adr", f) for f in os.listdir(os.path.join(OUT, "adr"))} if os.path.isdir(os.path.join(OUT, "adr")) else set()
     for rel, data in files.items():
         path = os.path.join(OUT, rel)
         old = open(path, "rb").read() if os.path.exists(path) else None
         if old != data:
+            if check and rel in KIT_OUT:      # Vayu's shared page files follow Vayu; CI checks only this site's own pages
+                continue
             stale.append(rel)
             if not check:
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 open(path, "wb").write(data)
-    # generated files that no longer exist (an ADR's html, an old screenshot)
     for dirpath, _, names in os.walk(OUT):
         for n in names:
             rel = os.path.relpath(os.path.join(dirpath, n), OUT)
-            if rel not in files and not rel.endswith(".md") and rel not in keep_md - {r for r in keep_md if r.endswith(".html")}:
+            if rel not in files and not rel.endswith(".md") and not (check and rel in KIT_OUT):
                 stale.append(rel + " (remove)")
                 if not check:
                     os.remove(os.path.join(dirpath, n))
