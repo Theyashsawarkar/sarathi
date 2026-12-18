@@ -25,3 +25,7 @@ icon = "eye"
 title = "Every part of life"
 text = "Money, food, the gym, books and skills, in one place."
 icon = "layers"
+
+# Still early: the site says so up front.
+[early]
+why = "it works, but it isn't in daily use yet. Expect rough edges, and changes as it grows."

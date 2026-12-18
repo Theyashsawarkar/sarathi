@@ -8,6 +8,9 @@
 Lift yourself up by your own self; do not let yourself sink. The self alone is the friend of the self, and the self alone its enemy. (Bhagavad Gītā 6.5)
 <!-- /identity -->
 
+> [!NOTE]
+> **Early in development:** it works, but it isn't in daily use yet. Expect rough edges, and changes as it grows.
+
 *Sārathi* (सारथि) is the charioteer: Kṛṣṇa was Arjuna's. Sārathi plans your
 days, watches how they go, talks with you, and re-plans every night, the way
 Kṛṣṇa guided Arjuna on the field of Kurukṣetra.
