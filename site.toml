@@ -29,3 +29,33 @@ icon = "layers"
 # Still early: the site says so up front.
 [early]
 why = "it works, but it isn't in daily use yet. Expect rough edges, and changes as it grows."
+
+# the tour on the home page (made by ~/dotfiles/tour: make.sh sarathi /home/yash/.cache/vayu-tours/wt-pub/sarathi); times in seconds
+[tour]
+len = 37
+label = "A 37 second tour of sarathi: the day, as kurukṣetra, money, as artha, the gym library"
+
+[[tour.chapters]]
+t = 0
+name = "sarathi"
+keys = []
+
+[[tour.chapters]]
+t = 6.2
+name = "The day, as Kurukṣetra"
+keys = []
+
+[[tour.chapters]]
+t = 15.4
+name = "Money, as Artha"
+keys = []
+
+[[tour.chapters]]
+t = 24.1
+name = "The gym library"
+keys = []
+
+[[tour.chapters]]
+t = 32.9
+name = "Install"
+keys = []
