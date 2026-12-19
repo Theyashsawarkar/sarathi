@@ -5,6 +5,9 @@ StartLimitIntervalSec=0
 
 [Service]
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+# The database container is started by dockerd, which is socket-activated:
+# without this poke it only comes up when something else touches Docker.
+ExecStartPre=-/usr/bin/docker start sarathi-pg
 ExecStart=%h/.local/bin/sarathi daemon
 Sockets=sarathi-mcp.socket
 Restart=on-failure
