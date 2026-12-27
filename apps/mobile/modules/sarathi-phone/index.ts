@@ -50,6 +50,8 @@ export interface SarathiPhone {
 
   usageAccess(): boolean;
   openUsageAccess(): void;
+  /** The app's App info page (for "Allow restricted settings"). */
+  openAppInfo(): void;
   /** Days from `from` (ms) to now, each split at local midnight; bedtime "HH:MM" marks night use. */
   readUsage(from: number, bedtime: string): string;
 

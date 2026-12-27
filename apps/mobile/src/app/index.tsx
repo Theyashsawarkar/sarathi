@@ -6,14 +6,14 @@ import { hhmm, type Karma, rupees, until } from "../core/logic";
 import { outfitToday, refreshToday, tap, useGet, useToday } from "../core/sync";
 import { Icon } from "../ui/icons";
 import { Bar, Btn, Card, Empty, Field, H, IconBtn, Note, Pill, Scale, Screen } from "../ui/kit";
-import { deva, type Palette, R, useTheme } from "../ui/theme";
+import { type Palette, plain, R, useTheme } from "../ui/theme";
 
 const STATS: [string, string][] = [
-  ["bala", "Bala"],
-  ["buddhi", "Buddhi"],
-  ["kausala", "Kauśala"],
-  ["sambandha", "Sambandha"],
-  ["tejas", "Tejas"],
+  ["bala", "Body"],
+  ["buddhi", "Mind"],
+  ["kausala", "Skill"],
+  ["sambandha", "People"],
+  ["tejas", "Energy"],
 ];
 
 export default function Today() {
@@ -51,8 +51,8 @@ export default function Today() {
 
   return (
     <Screen
-      title="Kurukṣetra"
-      sub={today ? `${dayName(today.day)} · ${today.addressAs}` : "Today"}
+      title="Today"
+      sub={today ? dayName(today.day) : undefined}
       onRefresh={refresh}
       refreshing={busy}
       right={
@@ -81,22 +81,19 @@ export default function Today() {
                 justifyContent: "space-between",
               }}
             >
-              <H t={t}>Adhyāya {today.level.adhyaya}</H>
+              <H t={t}>Level {today.level.adhyaya}</H>
               <Text style={{ color: t.dim, fontSize: 12 }}>
-                {today.level.into} / {today.level.needed} puṇya
+                {today.level.into} / {today.level.needed} points
               </Text>
             </View>
-            <Text style={{ color: t.ink, fontSize: 20, fontWeight: "700" }}>
-              {today.level.name}
-            </Text>
             <Bar t={t} value={today.level.into / Math.max(1, today.level.needed)} />
             <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
-              <Stat t={t} value={`+${today.punyaToday}`} label="puṇya today" />
-              <Stat t={t} value={String(today.punyaTotal)} label="puṇya in all" />
+              <Stat t={t} value={`+${today.punyaToday}`} label="points today" />
+              <Stat t={t} value={String(today.punyaTotal)} label="points in all" />
               <Stat
                 t={t}
                 value={String(today.tapas)}
-                label={today.tapas === 1 ? "day of tapas" : "days of tapas"}
+                label={today.tapas === 1 ? "day streak" : "day streak"}
                 tone={today.tapas ? "peach" : undefined}
               />
             </View>
@@ -150,7 +147,7 @@ export default function Today() {
                 alignItems: "center",
               }}
             >
-              <H t={t}>Today's karma</H>
+              <H t={t}>Today's tasks</H>
               <Text style={{ color: t.dim, fontSize: 12 }}>
                 {done.filter((k) => k.status === "done").length} of {list.length} done
               </Text>
@@ -181,7 +178,7 @@ export default function Today() {
             <Pressable
               onPress={() => router.replace("/artha")}
               accessibilityRole="button"
-              accessibilityLabel="Open Artha"
+              accessibilityLabel="Open Money"
             >
               <Card tone={today.money.left < 0 ? "red" : undefined}>
                 <H t={t}>Allowance left today</H>
@@ -214,22 +211,18 @@ export default function Today() {
 
           {today.verse ? (
             <Card>
-              <H t={t}>{today.verse.source}</H>
-              <Text style={{ color: t.ink, fontSize: 17, lineHeight: 30, fontFamily: deva }}>
-                {today.verse.sanskrit}
+              <H t={t}>Thought for the day</H>
+              <Text style={{ color: t.ink, fontSize: 16, lineHeight: 24, fontStyle: "italic" }}>
+                {today.verse.translation ?? today.verse.sanskrit}
               </Text>
-              {today.verse.translation ? (
-                <Text style={{ color: t.dim, fontSize: 14, lineHeight: 20 }}>
-                  {today.verse.translation}
-                </Text>
-              ) : null}
+              <Text style={{ color: t.faint, fontSize: 12 }}>{plain(today.verse.source)}</Text>
             </Card>
           ) : null}
 
           {today.reviewOpen && Number(now.slice(0, 2)) >= 19 ? (
             <Btn
               t={t}
-              text="Close the day (Sandhyā)"
+              text="Review the day"
               icon="moon"
               onPress={() => router.replace("/sandhya")}
             />
@@ -354,7 +347,7 @@ function Row({
           {k.title}
         </Text>
         <Text style={{ color: t.faint, fontSize: 12 }}>
-          {[k.at, `${k.minutes} min`, k.area, `${k.punya} puṇya`].filter(Boolean).join(" · ")}
+          {[k.at, `${k.minutes} min`, k.area, `${k.punya} points`].filter(Boolean).join(" · ")}
         </Text>
       </View>
       {onSkip ? (

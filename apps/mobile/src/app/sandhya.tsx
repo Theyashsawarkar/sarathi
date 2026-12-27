@@ -67,7 +67,7 @@ export default function Sandhya() {
   };
 
   return (
-    <Screen title="Sandhyā" sub="close the day" onRefresh={reload} refreshing={list.loading}>
+    <Screen title="Evening" sub="review the day" onRefresh={reload} refreshing={list.loading}>
       {msg ? <Note t={t} text={msg.text} tone={msg.tone} /> : null}
       {done ? (
         <Card tone="green">

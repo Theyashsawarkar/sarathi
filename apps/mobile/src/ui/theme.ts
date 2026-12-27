@@ -1,6 +1,7 @@
 /**
- * One palette per mode. Dark (the default) is true dark: the page and every
- * card are #000 (an OLED turns them off), told apart by thin lines; only
+ * One palette per mode. Dark (the default) is true dark: the page is #000
+ * (an OLED turns it off) and cards rise from it a shade at a time, edged by
+ * hairlines; only
  * where you are (a near-white pill), the main button and the meaning
  * colours light up. Light is parchment, never white, the meaning colours
  * deepened to keep 4.5:1. Colour means something: red danger, green done,
@@ -11,10 +12,11 @@ import { useColorScheme } from "react-native";
 const dark = {
   dark: true,
   page: "#000000",
-  card: "#000000",
-  raise: "#0b0c0e",
-  line: "rgba(255,255,255,0.13)",
-  lineHi: "rgba(255,255,255,0.24)",
+  card: "#0b0c0e",
+  raise: "#141518",
+  bar: "#111215",
+  line: "rgba(255,255,255,0.09)",
+  lineHi: "rgba(255,255,255,0.18)",
   ink: "#eef0f3",
   dim: "#9aa0aa",
   faint: "#6c727c",
@@ -41,6 +43,7 @@ const light: Palette = {
   page: "#f2eadb",
   card: "#f9f3e7",
   raise: "#fbf7ee",
+  bar: "#fbf6ec",
   line: "rgba(70,45,20,0.16)",
   lineHi: "rgba(70,45,20,0.3)",
   ink: "#2a2017",
@@ -81,3 +84,8 @@ export const SHLOKA = {
     "Lift yourself up by your own self; do not let yourself sink. The self alone is the friend of the self, and the self alone its enemy.",
   source: "Bhagavad Gītā 6.5",
 };
+
+/** A name in plain letters ("Bhagavad Gītā 2.47" → "Bhagavad Gita 2.47"): the app speaks plain English. */
+export function plain(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}

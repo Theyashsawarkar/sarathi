@@ -118,7 +118,9 @@ adb install -r apps/mobile/dist/sarathi.apk
 ```
 
 Then allow "sarathi" in ekatva on the laptop, link it in the app's Settings,
-and grant usage access and Health Connect.
+and grant usage access and Health Connect. If the usage access switch is
+greyed out, open Sārathi's App info, tap ⋮ → Allow restricted settings, and
+try again (Android does this for apps installed outside a store).
 
 ## Licence
 

@@ -136,23 +136,31 @@ export function TalkButton({ size = 62, float = false }: { size?: number; float?
   const btn = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Talk to Sārathi: hold to speak, tap to open Saṃvāda"
+      accessibilityLabel="Talk to Sārathi: hold to speak, tap to open Chat"
       accessibilityHint={SAY[phase]}
       delayLongPress={180}
       onLongPress={() => recorder.start()}
       onPressOut={() => recorder.stop()}
       onPress={() => path !== "/samvada" && router.push("/samvada")}
-      style={({ pressed }) => ({
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: live ? t.peach : t.hi,
-        transform: [{ scale: live ? 1.12 : pressed ? 0.96 : 1 }],
-      })}
+      // The Pressable itself stays transparent and round: Android drew its
+      // background as a sharp white square when the press state changed it.
+      hitSlop={6}
+      style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden" }}
     >
-      <Icon name="mic" size={size * 0.42} color={t.hiInk} />
+      {({ pressed }) => (
+        <View
+          style={{
+            flex: 1,
+            borderRadius: size / 2,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: live ? t.peach : t.hi,
+            opacity: pressed && !live ? 0.88 : 1,
+          }}
+        >
+          <Icon name="mic" size={size * 0.4} color={t.hiInk} />
+        </View>
+      )}
     </Pressable>
   );
   if (!float) return btn;

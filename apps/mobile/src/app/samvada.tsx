@@ -12,7 +12,7 @@ import { get } from "../core/sync";
 import { recorder, seedTurns, sendText, type Turn, useTalk, verseOf } from "../core/talk";
 import { Icon } from "../ui/icons";
 import { Field, Note, Screen } from "../ui/kit";
-import { deva, type Palette, R, useTheme } from "../ui/theme";
+import { type Palette, plain, R, useTheme } from "../ui/theme";
 
 interface Message {
   id: number;
@@ -24,10 +24,10 @@ interface Message {
 }
 
 const MODES: Record<string, string> = {
-  sakha: "Sakhā",
-  guru: "Guru",
-  acharya: "Ācārya",
-  yoddha: "Yoddhā",
+  sakha: "Friend",
+  guru: "Mentor",
+  acharya: "Teacher",
+  yoddha: "Coach",
 };
 
 export default function Samvada() {
@@ -75,7 +75,7 @@ export default function Samvada() {
   };
 
   return (
-    <Screen title="Saṃvāda" sub={SAY[phase]} scroll={false}>
+    <Screen title="Chat" sub={SAY[phase]} scroll={false}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <FlatList
           ref={list}
@@ -84,7 +84,9 @@ export default function Samvada() {
           contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 20 }}
           ListEmptyComponent={
             <View style={{ paddingTop: 80, alignItems: "center", gap: 8 }}>
-              <Text style={{ color: t.ink, fontSize: 17, fontWeight: "600" }}>Speak, Pārtha.</Text>
+              <Text style={{ color: t.ink, fontSize: 17, fontWeight: "600" }}>
+                Hold the mic, or type.
+              </Text>
               <Text style={{ color: t.dim, fontSize: 14, textAlign: "center" }}>
                 Hold the round button to talk, or type below.
               </Text>
@@ -209,14 +211,11 @@ function VerseCard({ t, v }: { t: Palette; v: Verse }) {
       }}
     >
       <Text style={{ color: t.faint, fontSize: 11, letterSpacing: 1, textTransform: "uppercase" }}>
-        {v.source}
+        {plain(v.source)}
       </Text>
-      <Text style={{ color: t.ink, fontFamily: deva, fontSize: 15, lineHeight: 26 }}>
-        {v.sanskrit}
+      <Text style={{ color: t.ink, fontSize: 14, lineHeight: 21, fontStyle: "italic" }}>
+        {v.translation ?? v.sanskrit}
       </Text>
-      {v.translation ? (
-        <Text style={{ color: t.dim, fontSize: 13, lineHeight: 18 }}>{v.translation}</Text>
-      ) : null}
     </View>
   );
 }

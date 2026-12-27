@@ -8,6 +8,8 @@
       "!**/.turbo",
       "!**/.astro",
       "!**/node_modules",
+      "!.claude",
+      "!docs",
       "!**/*.html",
       "!**/*.md",
       "!pnpm-lock.yaml",

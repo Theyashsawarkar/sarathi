@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sarathi_widget_kurukshetra_about">Today\'s tasks with checkboxes, points, streak, the next one, money and the verse</string>
+  <string name="sarathi_widget_next_about">The next task, a countdown, Done and Skip</string>
+  <string name="sarathi_widget_rest_about">The rest timer between sets, with −15 and +15</string>
+  <string name="sarathi_widget_verse_about">A line of the Gītā for the day</string>
+  <string name="sarathi_widget_artha_about">Today\'s allowance left; tap to log a cash spend by voice</string>
+</resources>

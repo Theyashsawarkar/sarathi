@@ -111,10 +111,13 @@ export class Scheduler {
   async morning(): Promise<void> {
     const v = await this.store.todayView();
     if (!v.karma.length)
-      return notify("Sārathi", `${v.addressAs}, no karma is set for today. Talk to me in Saṃvāda.`);
+      return notify(
+        "Sārathi",
+        "Nothing is planned for today yet. Tell me what you want to get done.",
+      );
     const first = v.next;
     notify(
-      `Sārathi: ${v.karma.length} karma today`,
+      `Sārathi: ${v.karma.length} ${v.karma.length === 1 ? "task" : "tasks"} today`,
       first ? `First: ${first.at ? `${first.at} ` : ""}${first.title}` : "All done already.",
     );
   }
@@ -125,8 +128,8 @@ export class Scheduler {
     const review = await this.store.reviewOf(v.day);
     if (review?.closedAt && review.expensesLogged) return;
     notify(
-      "Sandhyā",
-      `${done} of ${v.karma.length} karma done. Close the day and log today's expenses.`,
+      "Evening review",
+      `${done} of ${v.karma.length} tasks done. Review the day and log today's expenses.`,
     );
   }
 

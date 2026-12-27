@@ -1,6 +1,6 @@
 {
   "name": "@sarathi/mobile",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "description": "Sārathi on the phone: today's karma, Saṃvāda (hold to talk), the evening review, money, and the home-screen widgets. Talks to the laptop through ekatva.",
   "main": "index.js",

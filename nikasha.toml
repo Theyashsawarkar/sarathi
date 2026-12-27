@@ -1,0 +1,18 @@
+# What a release of Sārathi must pass (the nikasha skill). Made-up people, a throwaway database (needs Docker).
+
+[[check]]
+name = "types"
+run = "pnpm typecheck"
+quick = true
+timeout = 300
+
+[[check]]
+name = "lint"
+run = "pnpm lint --diagnostic-level=error"
+quick = true
+
+[[check]]
+name = "tests, on a throwaway database"
+run = "scripts/test-with-db.sh"
+quick = true
+timeout = 600

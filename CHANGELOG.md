@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Phone app 0.1.2: plain English everywhere (Today, Chat, Evening, Money,
+  tasks, points, streak, levels; the verse of the day shown as its English
+  meaning, "Thought for the day"), widgets and notifications too. The talk
+  button in the tab bar is round again (Android drew a sharp white square
+  behind it); the bar is raised glass with the button set into it; cards rise
+  from the black page a shade at a time.
+- Phone app 0.1.1: when usage access stays off after "Grant usage access",
+  Settings explains Android's restricted setting (apps installed outside a
+  store) and opens App info, where ⋮ → Allow restricted settings unlocks it.
+
 ## 0.3.0 (2026-11-30)
 
 Phases 3 to 9: the rest of the plan.

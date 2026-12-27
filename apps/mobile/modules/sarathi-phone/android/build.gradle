@@ -1,0 +1,42 @@
+// Sārathi's Android side: screen time, Health Connect, the Glance widgets,
+// the rest timer. Glance is Compose, so the Compose compiler plugin comes
+// in at the app's own Kotlin version.
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+  }
+  dependencies {
+    classpath("org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:${kotlinVersion}")
+  }
+}
+
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+group = 'io.github.theyashsawarkar.sarathi'
+version = '0.1.0'
+
+android {
+  namespace "io.github.theyashsawarkar.sarathi.phone"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  buildFeatures {
+    compose true
+  }
+}
+
+dependencies {
+  implementation "androidx.glance:glance-appwidget:1.1.1"
+  implementation "androidx.work:work-runtime-ktx:2.11.2"
+  implementation "androidx.health.connect:connect-client:1.1.0"
+  implementation "androidx.core:core-ktx:1.16.0"
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
+  // HeadlessJsTaskService: the widgets' taps and the hourly sync run the app's JS with no screen.
+  compileOnly "com.facebook.react:react-android"
+}

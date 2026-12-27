@@ -173,7 +173,7 @@ export async function weeklyReview(ctx: Ctx, day?: string) {
     { letter: row.id, kind: "weekly", period },
     "guru",
   );
-  ctx.notify("Saptāha: the week's review", body.slice(0, 160));
+  ctx.notify("Your week in review", body.slice(0, 160));
   return row;
 }
 
@@ -207,7 +207,7 @@ export async function monthlyLetter(ctx: Ctx, month?: string) {
     { letter: row.id, kind: "monthly", period: m, ...(verse ? { verse } : {}) },
     "acharya",
   );
-  ctx.notify("Parva: a letter for the month", body.slice(0, 160));
+  ctx.notify("A letter for the month", body.slice(0, 160));
   return row;
 }
 

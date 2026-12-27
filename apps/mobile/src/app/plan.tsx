@@ -114,7 +114,7 @@ export default function Plan() {
           ))}
         </ScrollView>
         {!goals.data?.length ? (
-          <Empty t={t} text="No goals yet: the intake in Claude Code, or Saṃvāda, sets them." />
+          <Empty t={t} text="No goals yet: set them in Chat or on the dashboard." />
         ) : !rows.length ? (
           <Empty
             t={t}

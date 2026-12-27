@@ -42,7 +42,7 @@ export default function Artha() {
   });
 
   return (
-    <Screen title="Artha" sub={month} onRefresh={reload} refreshing={money.loading}>
+    <Screen title="Money" sub={month} onRefresh={reload} refreshing={money.loading}>
       {money.error ? <Note t={t} text={money.error} /> : null}
       {m?.today ? (
         <Card tone={m.today.left < 0 ? "red" : undefined}>
@@ -74,10 +74,7 @@ export default function Artha() {
         </Card>
       ) : m ? (
         <Card>
-          <Empty
-            t={t}
-            text="No budget for this month yet: set one on the dashboard (Artha) or tell Saṃvāda."
-          />
+          <Empty t={t} text="No budget for this month yet: set one on the dashboard or in Chat." />
         </Card>
       ) : null}
 

@@ -19,8 +19,8 @@ const MANIFEST = {
   version: "1",
   methods: [],
   events: [
-    { name: "today", why: "Today's karma, puṇya and money as they change", log: false },
-    { name: "nudge", why: "Reminders at karma times", log: false },
+    { name: "today", why: "Today's tasks, points and money as they change", log: false },
+    { name: "nudge", why: "Reminders at task times", log: false },
     { name: "rest", why: "Start or change the gym rest timer from the laptop", log: false },
   ],
 };

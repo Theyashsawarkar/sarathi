@@ -24,6 +24,9 @@ export default function Settings() {
   const [notify, setNotify] = useState(native?.canNotify() ?? false);
   const [bed, setBed] = useState(setting("bedtime", "23:30"));
   const [msg, setMsg] = useState<string | null>(null);
+  // set once "Grant usage access" was tapped: if it is still off afterwards,
+  // Android probably greyed the switch out (a restricted setting)
+  const [triedUsage, setTriedUsage] = useState(setting("triedUsage", "") === "1");
   const usage = native?.usageAccess() ?? false;
   const hc = native?.healthStatus() ?? "unsupported";
 
@@ -81,12 +84,31 @@ export default function Settings() {
           on={usage}
         />
         {!usage ? (
-          <Btn
-            t={t}
-            text="Grant usage access"
-            onPress={() => native?.openUsageAccess()}
-            disabled={!native}
-          />
+          <>
+            {triedUsage ? (
+              <Note
+                t={t}
+                tone="yellow"
+                text={
+                  "Switch greyed out? Android locks usage access for apps installed outside a store. " +
+                  "Open App info, tap ⋮ at the top right, then Allow restricted settings, and come back to grant it."
+                }
+              />
+            ) : null}
+            <Btn
+              t={t}
+              text="Grant usage access"
+              onPress={() => {
+                setSetting("triedUsage", "1");
+                setTriedUsage(true);
+                native?.openUsageAccess();
+              }}
+              disabled={!native}
+            />
+            {triedUsage ? (
+              <Btn t={t} text="Open App info" small onPress={() => native?.openAppInfo()} />
+            ) : null}
+          </>
         ) : (
           <Btn
             t={t}
@@ -135,7 +157,7 @@ export default function Settings() {
         ) : hc === "update" || hc === "not-installed" ? (
           <Btn t={t} text="Get Health Connect" onPress={() => native?.openHealthInstall()} />
         ) : null}
-        <Row t={t} title="Notifications" sub="Karma times, nudges and the rest timer" on={notify} />
+        <Row t={t} title="Notifications" sub="Task times, nudges and the rest timer" on={notify} />
         {!notify && Platform.OS === "android" ? (
           <Btn
             t={t}
